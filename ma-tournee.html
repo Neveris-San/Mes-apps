@@ -268,6 +268,9 @@ body.poste #home-bottom-tabbar{background:rgba(13,27,61,.96)!important}
       <button onclick="toggleHomeDrawer();showBureauScreen()" style="width:100%;display:flex;align-items:center;gap:12px;padding:11px 6px;border-radius:8px;border:none;background:none;color:var(--text);font-size:13.5px;text-align:left;cursor:pointer">🏢 Changer de bureau</button>
       <button onclick="toggleHomeDrawer();confirmResetLivraisons()" style="width:100%;display:flex;align-items:center;gap:12px;padding:11px 6px;border-radius:8px;border:none;background:none;color:var(--text);font-size:13.5px;text-align:left;cursor:pointer">🔄 Réinitialiser les livraisons</button>
 
+      <div style="font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:0.3px;margin:16px 0 6px">OUTILS</div>
+      <button onclick="toggleHomeDrawer();openNfcModal()" style="width:100%;display:flex;align-items:center;gap:12px;padding:11px 6px;border-radius:8px;border:none;background:none;color:var(--text);font-size:13.5px;text-align:left;cursor:pointer">📡 Puces NFC</button>
+
       <div style="font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:0.3px;margin:16px 0 6px">COMPTE</div>
       <button onclick="toggleHomeDrawer();openProfileSelectScreen(true)" style="width:100%;display:flex;align-items:center;gap:12px;padding:11px 6px;border-radius:8px;border:none;background:none;color:var(--text);font-size:13.5px;text-align:left;cursor:pointer">👤 Changer de profil</button>
       <button onclick="toggleHomeDrawer();openProfileManage()" style="width:100%;display:flex;align-items:center;gap:12px;padding:11px 6px;border-radius:8px;border:none;background:none;color:var(--text);font-size:13.5px;text-align:left;cursor:pointer">🛠️ Gérer les profils</button>
@@ -966,7 +969,7 @@ body.poste #home-bottom-tabbar{background:rgba(13,27,61,.96)!important}
   </div>
 </div>
 
-<script>var APP_BUILD='30/11/2026 09:47:44';var TOURNEES_DATA_VERSION=5;var _fbLoaded=false; /* Interdit fbSaveAll avant le chargement complet */var deliveries=[];var nextId=1;var currentTourneeCode=null;var currentSort='distrib';var stopMeta={};var selectedStops={};var stopTypes={};var distribMode='select';var openGroups={};var editOpenGroups={};var editOpenStreetGroups={};var editGroupByStreet=false;var mergeMode=false;var mergeSelected=[];var moveMode=false;var moveSelected=[];var reorderSelected=[];var reorderMode=false;var editSort='distrib';var dragSrcOrdre=null;var homeMode='distrib';var editScreenCode=null;var navStops=[],navCurrentStop=null,navFollowGPS=true,navWatchId=null,navListVisible=false;var navStartTime=null,navChronoInterval=null;var navMapInstance=null,navUserMarker=null,navStopMarkers={};var pinMapInstance=null,pinMapLayer=null,pinMapMarkers={},pinMapCode=null,pinMapOrdre=null;var tileLayers={main:null,pinmap:null,nav:null,tools:null};var mapLayers={main:'plan',pinmap:'plan',nav:'plan',tools:'plan'};var typeSheetKey=null,typeSheetState={courrier:false,colis:false,recommande:false};var gpsDistanceKm=0,gpsTrackPoints=[];var bottomPanelOpen=false;var navRouteLayer=null;var navLastPan=0;var navPolyline=null;var NAV_START_POINT={lat:43.802192,lng:4.656734,label:'8 place du Colonel Berrurier, 13150 Tarascon'};var currentBureau=null;var selectedBureauTemp=null;var TOURNEES_DATA={};var TOURNEE_CODES=[];var BUREAUX_LIST=['ARLES','CHATEAURENARD','NOVES','SAINT-MARTIN-DE-CRAU','SAINT-REMY-DE-PROVENCE','SALON-DE-PROVENCE','SENAS','TARASCON'];
+<script>var APP_BUILD='30/11/2026 09:50:59';var TOURNEES_DATA_VERSION=5;var _fbLoaded=false; /* Interdit fbSaveAll avant le chargement complet */var deliveries=[];var nextId=1;var currentTourneeCode=null;var currentSort='distrib';var stopMeta={};var selectedStops={};var stopTypes={};var distribMode='select';var openGroups={};var editOpenGroups={};var editOpenStreetGroups={};var editGroupByStreet=false;var mergeMode=false;var mergeSelected=[];var moveMode=false;var moveSelected=[];var reorderSelected=[];var reorderMode=false;var editSort='distrib';var dragSrcOrdre=null;var homeMode='distrib';var editScreenCode=null;var navStops=[],navCurrentStop=null,navFollowGPS=true,navWatchId=null,navListVisible=false;var navStartTime=null,navChronoInterval=null;var navMapInstance=null,navUserMarker=null,navStopMarkers={};var pinMapInstance=null,pinMapLayer=null,pinMapMarkers={},pinMapCode=null,pinMapOrdre=null;var tileLayers={main:null,pinmap:null,nav:null,tools:null};var mapLayers={main:'plan',pinmap:'plan',nav:'plan',tools:'plan'};var typeSheetKey=null,typeSheetState={courrier:false,colis:false,recommande:false};var gpsDistanceKm=0,gpsTrackPoints=[];var bottomPanelOpen=false;var navRouteLayer=null;var navLastPan=0;var navPolyline=null;var NAV_START_POINT={lat:43.802192,lng:4.656734,label:'8 place du Colonel Berrurier, 13150 Tarascon'};var currentBureau=null;var selectedBureauTemp=null;var TOURNEES_DATA={};var TOURNEE_CODES=[];var BUREAUX_LIST=['ARLES','CHATEAURENARD','NOVES','SAINT-MARTIN-DE-CRAU','SAINT-REMY-DE-PROVENCE','SALON-DE-PROVENCE','SENAS','TARASCON'];
 var BUREAU_COORDS={
   'ARLES':[43.6767,4.6278],
   'CHATEAURENARD':[43.8814,4.8535],
@@ -8013,6 +8016,100 @@ body.dark span.edit-meta-entr { color: #27a355 !important; }
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+</script>
+<script>
+/* ===== Puces NFC : lire / mémoriser / réécrire (Android + Chrome) ===== */
+var _nfc={abort:null,current:null,list:[],busy:false};
+function nfcLoad(){try{_nfc.list=JSON.parse(localStorage.getItem('nfc_tags')||'[]')||[];}catch(e){_nfc.list=[];}}
+function nfcSave(){try{localStorage.setItem('nfc_tags',JSON.stringify(_nfc.list));}catch(e){}}
+function nfcEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function nfcB64(buf){var b=new Uint8Array(buf),s='';for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s);}
+function nfcUnB64(s){var bin=atob(s),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
+function nfcSupported(){return 'NDEFReader' in window;}
+function nfcSetStatus(msg,kind){var el=document.getElementById('nfc-status');if(!el)return;el.textContent=msg;el.style.color=kind==='err'?'var(--red,#e5484d)':kind==='ok'?'var(--green,#3FCB7A)':'var(--muted)';}
+function openNfcModal(){
+  nfcLoad();var m=document.getElementById('nfc-modal');
+  if(!m){m=document.createElement('div');m.id='nfc-modal';m.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
+    m.addEventListener('click',function(e){if(e.target===m)closeNfcModal();});document.body.appendChild(m);}
+  m.style.display='flex';nfcRender();
+}
+function closeNfcModal(){nfcStop();var m=document.getElementById('nfc-modal');if(m)m.style.display='none';}
+function nfcStop(){if(_nfc.abort){try{_nfc.abort.abort();}catch(e){}_nfc.abort=null;}_nfc.busy=false;}
+function nfcRecordSummary(r){
+  if(r.t==='text')return 'Texte : '+nfcEsc(r.v);
+  if(r.t==='url')return 'Lien : '+nfcEsc(r.v);
+  if(r.t==='mime')return 'Données ('+nfcEsc(r.mt)+')';
+  return 'Contenu non copiable ('+nfcEsc(r.rt||'?')+')';
+}
+function nfcRender(){
+  var m=document.getElementById('nfc-modal');if(!m)return;
+  var cur=_nfc.current,h='<div style="width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--surface);color:var(--text);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))">';
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div style="font-size:17px;font-weight:800">📡 Puces NFC</div><button onclick="closeNfcModal()" style="background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer">✕</button></div>';
+  if(!nfcSupported())h+='<div style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:12.5px;margin-bottom:10px;color:var(--muted)">⚠️ Le NFC ne fonctionne que sur <b>Android avec Chrome</b> (pas sur iPhone ni sur ordinateur). Tu peux quand même consulter ta liste.</div>';
+  h+='<button onclick="nfcRead()" '+(nfcSupported()?'':'disabled ')+'style="width:100%;padding:13px;border:none;border-radius:12px;background:var(--accent);color:#000;font-size:14px;font-weight:800;cursor:pointer;opacity:'+(nfcSupported()?1:.45)+'">📖 Lire une puce</button>';
+  h+='<div id="nfc-status" style="font-size:12.5px;margin:8px 2px;min-height:18px;color:var(--muted)"></div>';
+  if(cur){
+    h+='<div style="border:1.5px solid var(--accent);border-radius:12px;padding:11px;margin-bottom:12px"><div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px">PUCE LUE'+(cur.serial?' · n° '+nfcEsc(cur.serial):'')+'</div>';
+    if(!cur.records.length)h+='<div style="font-size:13px">Puce vide.</div>';
+    cur.records.forEach(function(r){h+='<div style="font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);word-break:break-all">'+nfcRecordSummary(r)+'</div>';});
+    var ok=cur.records.length&&cur.records.every(function(r){return r.t!=='raw';});
+    if(!ok&&cur.records.length)h+='<div style="font-size:12px;color:var(--red,#e5484d);margin-top:6px">Une partie du contenu ne peut pas être copiée depuis le navigateur.</div>';
+    h+='<input id="nfc-name" placeholder="Nom (ex : Portail résidence X)" value="'+nfcEsc(cur.name||'')+'" oninput="_nfc.current.name=this.value" style="width:100%;box-sizing:border-box;margin-top:9px;padding:10px;border-radius:9px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);font-size:14px">';
+    h+='<div style="display:flex;gap:8px;margin-top:9px"><button onclick="nfcWrite(_nfc.current)" '+(ok?'':'disabled ')+'style="flex:1;padding:11px;border:none;border-radius:10px;background:var(--accent);color:#000;font-weight:800;font-size:13px;cursor:pointer;opacity:'+(ok?1:.45)+'">✍️ Copier sur une autre puce</button><button onclick="nfcKeep()" '+(ok?'':'disabled ')+'style="flex:1;padding:11px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);font-weight:700;font-size:13px;cursor:pointer;opacity:'+(ok?1:.45)+'">💾 Garder dans ma liste</button></div></div>';
+  }
+  h+='<div style="font-size:12px;font-weight:700;color:var(--muted);margin:4px 2px 6px">MES PUCES MÉMORISÉES ('+_nfc.list.length+')</div>';
+  if(!_nfc.list.length)h+='<div style="font-size:12.5px;color:var(--muted);padding:6px 2px">Aucune pour l’instant. Lis une puce puis « Garder dans ma liste » pour pouvoir la réécrire plus tard.</div>';
+  _nfc.list.forEach(function(t,i){
+    h+='<div style="border:1px solid var(--border);border-radius:11px;padding:10px;margin-bottom:8px"><div style="font-size:14px;font-weight:700">'+nfcEsc(t.name||'Sans nom')+'</div><div style="font-size:12px;color:var(--muted);margin:3px 0 8px;word-break:break-all">'+t.records.map(nfcRecordSummary).join(' · ')+'</div>';
+    h+='<div style="display:flex;gap:6px"><button onclick="nfcWrite(_nfc.list['+i+'])" '+(nfcSupported()?'':'disabled ')+'style="flex:1;padding:9px;border:none;border-radius:9px;background:var(--accent);color:#000;font-weight:800;font-size:12.5px;cursor:pointer">✍️ Écrire sur une puce</button><button onclick="nfcRename('+i+')" style="padding:9px 11px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer">✏️</button><button onclick="nfcDelete('+i+')" style="padding:9px 11px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--red,#e5484d);cursor:pointer">🗑</button></div></div>';
+  });
+  h+='</div>';m.innerHTML=h;
+}
+function nfcRead(){
+  if(!nfcSupported()||_nfc.busy)return;
+  nfcStop();_nfc.busy=true;nfcSetStatus('Approche la puce à lire du dos du téléphone…');
+  var ab=new AbortController();_nfc.abort=ab;
+  var rd=new NDEFReader();
+  rd.scan({signal:ab.signal}).then(function(){
+    rd.onreadingerror=function(){nfcSetStatus('Lecture impossible, réessaie.','err');};
+    rd.onreading=function(ev){
+      var recs=[];
+      for(var i=0;i<ev.message.records.length;i++){
+        var r=ev.message.records[i];
+        try{
+          if(r.recordType==='text'){recs.push({t:'text',v:new TextDecoder(r.encoding||'utf-8').decode(r.data),lang:r.lang||'fr'});}
+          else if(r.recordType==='url'){recs.push({t:'url',v:new TextDecoder().decode(r.data)});}
+          else if(r.recordType==='mime'){recs.push({t:'mime',mt:r.mediaType||'application/octet-stream',b64:nfcB64(r.data.buffer.slice(r.data.byteOffset,r.data.byteOffset+r.data.byteLength))});}
+          else recs.push({t:'raw',rt:r.recordType});
+        }catch(e){recs.push({t:'raw',rt:r.recordType});}
+      }
+      nfcStop();_nfc.current={name:'',serial:ev.serialNumber||'',records:recs};nfcRender();
+      nfcSetStatus(recs.length?'Puce lue ✔':'Puce vide','ok');
+    };
+  }).catch(function(e){_nfc.busy=false;nfcSetStatus(e&&e.name==='NotAllowedError'?'Autorisation NFC refusée (réglages Chrome / NFC activé ?).':'NFC indisponible : '+(e&&e.message||e),'err');});
+}
+function nfcToWrite(t){return t.records.map(function(r){
+  if(r.t==='text')return{recordType:'text',data:r.v,lang:r.lang||'fr'};
+  if(r.t==='url')return{recordType:'url',data:r.v};
+  if(r.t==='mime')return{recordType:'mime',mediaType:r.mt,data:nfcUnB64(r.b64)};
+  return null;}).filter(Boolean);}
+function nfcWrite(t){
+  if(!nfcSupported()||!t)return;
+  var recs=nfcToWrite(t);if(!recs.length){nfcSetStatus('Rien de copiable dans cette puce.','err');return;}
+  if(_nfc.busy)nfcStop();
+  _nfc.busy=true;nfcSetStatus('Approche la puce VIERGE (ou à remplacer) du téléphone… le contenu actuel sera écrasé.');
+  var ab=new AbortController();_nfc.abort=ab;
+  new NDEFReader().write({records:recs},{overwrite:true,signal:ab.signal}).then(function(){
+    nfcStop();nfcSetStatus('Puce écrite ✔ (vérifie avec « Lire une puce »)','ok');try{navigator.vibrate&&navigator.vibrate(120);}catch(e){}
+  }).catch(function(e){_nfc.busy=false;nfcSetStatus(e&&e.name==='AbortError'?'Annulé.':e&&e.name==='NotAllowedError'?'Autorisation NFC refusée.':'Écriture impossible : '+(e&&e.message||e)+' (puce verrouillée ou trop petite ?)','err');});
+}
+function nfcKeep(){
+  var c=_nfc.current;if(!c)return;
+  var n=(c.name||'').trim()||prompt('Nom de cette puce ?')||'Puce '+(_nfc.list.length+1);
+  _nfc.list.unshift({name:n,serial:c.serial,date:Date.now(),records:c.records});nfcSave();_nfc.current=null;nfcRender();nfcSetStatus('Mémorisée ✔','ok');
+}
+function nfcRename(i){var n=prompt('Nouveau nom ?',_nfc.list[i].name||'');if(n!==null){_nfc.list[i].name=n.trim();nfcSave();nfcRender();}}
+function nfcDelete(i){if(confirm('Supprimer cette puce de la liste ?')){_nfc.list.splice(i,1);nfcSave();nfcRender();}}
 </script>
 </body>
 </html>
