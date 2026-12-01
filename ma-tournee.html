@@ -274,6 +274,7 @@ button,a,.tlist-item{touch-action:manipulation;-webkit-tap-highlight-color:trans
       <div style="font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:0.3px;margin:16px 0 6px">OUTILS</div>
       <button id="home-nfc-btn" onclick="toggleHomeDrawer();openNfcModal()" style="width:100%;display:flex;align-items:center;gap:12px;padding:11px 6px;border-radius:8px;border:none;background:none;color:var(--text);font-size:13.5px;text-align:left;cursor:pointer">📡 Puces NFC</button>
       <button id="home-upd-btn" onclick="manualUpdateCheck()" style="width:100%;display:flex;align-items:center;gap:12px;padding:11px 6px;border-radius:8px;border:none;background:none;color:var(--text);font-size:13.5px;text-align:left;cursor:pointer">🔄 Vérifier les mises à jour</button>
+      <button id="home-suivi-btn" onclick="toggleHomeDrawer();openTrackingScreen()" style="width:100%;display:none;align-items:center;gap:12px;padding:11px 6px;border-radius:8px;border:none;background:none;color:var(--text);font-size:13.5px;text-align:left;cursor:pointer">📍 Suivi tournées</button>
       <button id="home-feat-btn" onclick="toggleHomeDrawer();openFeaturesModal()" style="width:100%;display:none;align-items:center;gap:12px;padding:11px 6px;border-radius:8px;border:none;background:none;color:var(--text);font-size:13.5px;text-align:left;cursor:pointer">🎛 Fonctionnalités par profil</button>
 
       <div style="font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:0.3px;margin:16px 0 6px">COMPTE</div>
@@ -284,7 +285,6 @@ button,a,.tlist-item{touch-action:manipulation;-webkit-tap-highlight-color:trans
 
       <div id="drawer-admin-section" style="display:none">
         <div style="font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:0.3px;margin:16px 0 6px">ADMIN</div>
-        <button onclick="toggleHomeDrawer();openTrackingScreen()" style="width:100%;display:flex;align-items:center;gap:12px;padding:11px 6px;border-radius:8px;border:none;background:none;color:var(--text);font-size:13.5px;text-align:left;cursor:pointer">📍 Suivi tournées</button>
         <button onclick="toggleHomeDrawer();openAddrDbScreen()" style="width:100%;display:flex;align-items:center;gap:12px;padding:11px 6px;border-radius:8px;border:none;background:none;color:var(--text);font-size:13.5px;text-align:left;cursor:pointer">🗂 Base d'adresses</button>
         <button onclick="toggleHomeDrawer();exportDailyReport()" style="width:100%;display:flex;align-items:center;gap:12px;padding:11px 6px;border-radius:8px;border:none;background:none;color:var(--text);font-size:13.5px;text-align:left;cursor:pointer">📊 Rapport quotidien</button>
       </div>
@@ -974,7 +974,7 @@ button,a,.tlist-item{touch-action:manipulation;-webkit-tap-highlight-color:trans
   </div>
 </div>
 
-<script>var APP_BUILD='01/12/2026 16:49:03';var TOURNEES_DATA_VERSION=5;var _fbLoaded=false; /* Interdit fbSaveAll avant le chargement complet */var deliveries=[];var nextId=1;var currentTourneeCode=null;var currentSort='distrib';var stopMeta={};var selectedStops={};var stopTypes={};var distribMode='select';var openGroups={};var editOpenGroups={};var editOpenStreetGroups={};var editGroupByStreet=false;var mergeMode=false;var mergeSelected=[];var moveMode=false;var moveSelected=[];var reorderSelected=[];var reorderMode=false;var editSort='distrib';var dragSrcOrdre=null;var homeMode='distrib';var editScreenCode=null;var navStops=[],navCurrentStop=null,navFollowGPS=true,navWatchId=null,navListVisible=false;var navStartTime=null,navChronoInterval=null;var navMapInstance=null,navUserMarker=null,navStopMarkers={};var pinMapInstance=null,pinMapLayer=null,pinMapMarkers={},pinMapCode=null,pinMapOrdre=null;var tileLayers={main:null,pinmap:null,nav:null,tools:null};var mapLayers={main:'plan',pinmap:'plan',nav:'plan',tools:'plan'};var typeSheetKey=null,typeSheetState={courrier:false,colis:false,recommande:false};var gpsDistanceKm=0,gpsTrackPoints=[];var bottomPanelOpen=false;var navRouteLayer=null;var navLastPan=0;var navPolyline=null;var NAV_START_POINT={lat:43.802192,lng:4.656734,label:'8 place du Colonel Berrurier, 13150 Tarascon'};var currentBureau=null;var selectedBureauTemp=null;var TOURNEES_DATA={};var TOURNEE_CODES=[];var BUREAUX_LIST=['ARLES','CHATEAURENARD','NOVES','SAINT-MARTIN-DE-CRAU','SAINT-REMY-DE-PROVENCE','SALON-DE-PROVENCE','SENAS','TARASCON'];
+<script>var APP_BUILD='01/12/2026 16:51:59';var TOURNEES_DATA_VERSION=5;var _fbLoaded=false; /* Interdit fbSaveAll avant le chargement complet */var deliveries=[];var nextId=1;var currentTourneeCode=null;var currentSort='distrib';var stopMeta={};var selectedStops={};var stopTypes={};var distribMode='select';var openGroups={};var editOpenGroups={};var editOpenStreetGroups={};var editGroupByStreet=false;var mergeMode=false;var mergeSelected=[];var moveMode=false;var moveSelected=[];var reorderSelected=[];var reorderMode=false;var editSort='distrib';var dragSrcOrdre=null;var homeMode='distrib';var editScreenCode=null;var navStops=[],navCurrentStop=null,navFollowGPS=true,navWatchId=null,navListVisible=false;var navStartTime=null,navChronoInterval=null;var navMapInstance=null,navUserMarker=null,navStopMarkers={};var pinMapInstance=null,pinMapLayer=null,pinMapMarkers={},pinMapCode=null,pinMapOrdre=null;var tileLayers={main:null,pinmap:null,nav:null,tools:null};var mapLayers={main:'plan',pinmap:'plan',nav:'plan',tools:'plan'};var typeSheetKey=null,typeSheetState={courrier:false,colis:false,recommande:false};var gpsDistanceKm=0,gpsTrackPoints=[];var bottomPanelOpen=false;var navRouteLayer=null;var navLastPan=0;var navPolyline=null;var NAV_START_POINT={lat:43.802192,lng:4.656734,label:'8 place du Colonel Berrurier, 13150 Tarascon'};var currentBureau=null;var selectedBureauTemp=null;var TOURNEES_DATA={};var TOURNEE_CODES=[];var BUREAUX_LIST=['ARLES','CHATEAURENARD','NOVES','SAINT-MARTIN-DE-CRAU','SAINT-REMY-DE-PROVENCE','SALON-DE-PROVENCE','SENAS','TARASCON'];
 var BUREAU_COORDS={
   'ARLES':[43.6767,4.6278],
   'CHATEAURENARD':[43.8814,4.8535],
@@ -3116,7 +3116,7 @@ function addrDbApplyUni(code){
   showToast('Uniformisé ✓ (↶ Annuler en haut)');
 }
 function openTrackingScreen(){
-  if(blockIfFacteur())return;
+  if(!featureOn('suivi')&&blockIfFacteur())return;
   var ebb=document.getElementById('edit-bottom-bar');if(ebb)ebb.style.display='none';
   navigateToScreen('screen-home','screen-tracking','forward');
   setTimeout(function(){
@@ -8180,6 +8180,7 @@ function nfcDelete(i){if(confirm('Supprimer cette puce de la liste ?')){_nfc.lis
 /* ===== Fonctionnalités activables par profil (réservé à Séverin) ===== */
 var FEATURES=[
   {key:'nfc',label:'📡 Puces NFC',desc:'Lire, mémoriser et copier des puces NFC',all:false},
+  {key:'suivi',label:'📍 Suivi des tournées',desc:'Carte du suivi en direct des tournées (par défaut : administrateurs)',all:false,admin:true},
   {key:'outils',label:'🧰 Onglet Outils',desc:'Clients, entreprises, lieux-dits, carte, infos',all:true}
 ];
 var FEATURES_CFG={};
@@ -8187,7 +8188,7 @@ try{FEATURES_CFG=JSON.parse(localStorage.getItem('features_cfg')||'{}')||{};}cat
 function featureOn(key){
   try{if(typeof isRootAdmin==='function'&&isRootAdmin())return true;}catch(e){}
   var f=FEATURES_CFG[key],def=FEATURES.find(function(x){return x.key===key;});
-  if(!f)return def?def.all:true;
+  if(!f){if(def&&def.admin){try{return isCurrentAdmin();}catch(e){return false;}}return def?def.all:true;}
   if(f.all)return true;
   var n=(typeof currentProfile!=='undefined'&&currentProfile&&currentProfile.name)||'';
   return !!n&&(f.profiles||[]).indexOf(n)>=0;
@@ -8198,6 +8199,7 @@ function applyFeatureVisibility(){
   if(sig===_featSig)return;_featSig=sig;
   var set=function(id,on,disp){var el=document.getElementById(id);if(el)el.style.display=on?disp:'none';};
   set('home-nfc-btn',featureOn('nfc'),'flex');
+  set('home-suivi-btn',featureOn('suivi'),'flex');
   set('home-tab-tools',featureOn('outils'),'');
   var root=false;try{root=isRootAdmin();}catch(e){}
   set('home-feat-btn',root,'flex');
@@ -8246,11 +8248,11 @@ function featRender(){
   h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><div style="font-size:17px;font-weight:800">🎛 Fonctionnalités par profil</div><button onclick="document.getElementById(\'feat-modal\').style.display=\'none\'" style="background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer">✕</button></div>';
   h+='<div style="font-size:12px;color:var(--muted);margin-bottom:12px">Tu as toujours accès à tout. Coche les profils autorisés pour chaque fonction.</div>';
   FEATURES.forEach(function(ft){
-    var f=FEATURES_CFG[ft.key]||{all:ft.all,profiles:[]},all=!!f.all;
+    var f=FEATURES_CFG[ft.key]||{all:ft.all,profiles:[]},all=!!f.all;var _defNote=(!FEATURES_CFG[ft.key]&&ft.admin)?'<div style="font-size:11px;color:var(--accent);margin-top:8px">Réglage par défaut : visible par les administrateurs. Coche des profils pour le remplacer.</div>':'';
     h+='<div style="border:1px solid var(--border);border-radius:12px;padding:11px;margin-bottom:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><div style="font-size:14px;font-weight:800">'+ft.label+'</div><div style="font-size:11.5px;color:var(--muted)">'+esc(ft.desc)+'</div></div>';
     h+='<button onclick="featSetAll(\''+ft.key+'\','+(!all)+')" style="flex-shrink:0;padding:7px 11px;border-radius:999px;border:1.5px solid var(--accent);background:'+(all?'var(--accent)':'var(--bg)')+';color:'+(all?'#000':'var(--text)')+';font-weight:800;font-size:12px;cursor:pointer">'+(all?'Tout le monde ✔':'Tout le monde')+'</button></div>';
     if(!all){
-      h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px">';
+      h+=_defNote+'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px">';
       var list=_featProfiles.filter(function(n){return !isAdminName(n);}).sort(function(a,b){return a.localeCompare(b,'fr');});
       if(!list.length)h+='<span style="font-size:12px;color:var(--muted)">Aucun autre profil.</span>';
       list.forEach(function(n){var on=(f.profiles||[]).indexOf(n)>=0;
