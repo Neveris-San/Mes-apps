@@ -91,7 +91,9 @@ public class MainActivity extends Activity {
     static final String VERSION_URL = "https://neveris-san.github.io/Mes-apps/apk/version.json";
     long dlId = -1;
 
-    void checkUpdate() {
+    void checkUpdate() { checkUpdate(false); }
+
+    void checkUpdate(boolean manual) {
         new Thread(() -> {
             try {
                 HttpURLConnection c = (HttpURLConnection) new java.net.URL(VERSION_URL + "?cb=" + System.currentTimeMillis()).openConnection();
@@ -107,7 +109,7 @@ public class MainActivity extends Activity {
                         .setMessage("Une mise à jour est disponible." + (note.isEmpty() ? "" : "\n\n" + note))
                         .setPositiveButton("Mettre à jour", (d, w) -> downloadApk(url))
                         .setNegativeButton("Plus tard", null).show());
-                }
+                } else if (manual) runOnUiThread(() -> android.widget.Toast.makeText(MainActivity.this, "Application Android à jour (v" + cur + ")", android.widget.Toast.LENGTH_SHORT).show());
             } catch (Exception e) { }
         }).start();
     }
@@ -209,6 +211,7 @@ public class MainActivity extends Activity {
     }
 
     class Bridge {
+        @JavascriptInterface public void checkUpdate() { MainActivity.this.checkUpdate(true); }
         @JavascriptInterface public boolean available() { return nfc != null; }
         @JavascriptInterface public boolean enabled() { return nfc != null && nfc.isEnabled(); }
         @JavascriptInterface public boolean canEmulate() { return nfc != null && getPackageManager().hasSystemFeature(PackageManager.FEATURE_NFC_HOST_CARD_EMULATION); }
