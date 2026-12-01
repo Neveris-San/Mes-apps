@@ -157,13 +157,14 @@ public class MainActivity extends Activity {
                     if (n != null) {
                         n.connect(); NdefMessage m = n.getNdefMessage(); n.close();
                         if (m != null) for (NdefRecord r : m.getRecords()) recs.put(recToJson(r));
-                    } else err = "Puce non NDEF";
+                    } else err = "Cette puce ne contient pas de données au format NDEF (type : " + java.util.Arrays.toString(tag.getTechList()).replaceAll("android.nfc.tech.", "") + ")";
                     StringBuilder sn = new StringBuilder(); for (byte x : tag.getId()) sn.append(String.format("%02X:", x));
                     if (sn.length() > 0) sn.setLength(sn.length() - 1);
-                    JSONObject o = new JSONObject().put("serial", sn.toString()).put("records", recs);
+                    StringBuilder tc = new StringBuilder(); for (String t : tag.getTechList()) tc.append(t.substring(t.lastIndexOf('.') + 1)).append(" ");
+                    JSONObject o = new JSONObject().put("serial", sn.toString()).put("records", recs).put("techs", tc.toString().trim()).put("err", err == null ? "" : err);
                     buzz(); stopReader(); js("window.__nfcNative&&__nfcNative.onRead(" + o + ")");
                 } catch (Exception e) { js("window.__nfcNative&&__nfcNative.onError(" + JSONObject.quote("Lecture impossible : " + e.getMessage()) + ")"); }
-            }, NfcAdapter.FLAG_READER_NFC_A | NfcAdapter.FLAG_READER_NFC_B | NfcAdapter.FLAG_READER_NFC_F | NfcAdapter.FLAG_READER_NFC_V | NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK, null));
+            }, NfcAdapter.FLAG_READER_NFC_A | NfcAdapter.FLAG_READER_NFC_B | NfcAdapter.FLAG_READER_NFC_F | NfcAdapter.FLAG_READER_NFC_V, null));
         }
 
         @JavascriptInterface public void startWrite(String json) {
@@ -188,7 +189,7 @@ public class MainActivity extends Activity {
                 } catch (Exception e) { res = "Écriture impossible : " + e.getMessage(); }
                 if (ok) { buzz(); stopReader(); }
                 js("window.__nfcNative&&__nfcNative.onWrite(" + ok + "," + JSONObject.quote(res) + ")");
-            }, NfcAdapter.FLAG_READER_NFC_A | NfcAdapter.FLAG_READER_NFC_B | NfcAdapter.FLAG_READER_NFC_F | NfcAdapter.FLAG_READER_NFC_V | NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK, null));
+            }, NfcAdapter.FLAG_READER_NFC_A | NfcAdapter.FLAG_READER_NFC_B | NfcAdapter.FLAG_READER_NFC_F | NfcAdapter.FLAG_READER_NFC_V, null));
         }
 
         @JavascriptInterface public void stop() { runOnUiThread(MainActivity.this::stopReader); }
