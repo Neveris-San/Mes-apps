@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'app.matournee'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'app.matournee'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('KEYSTORE') ?: '../matournee.keystore')
+            storePassword System.getenv('KS_PASS') ?: 'matournee'
+            keyAlias 'matournee'
+            keyPassword System.getenv('KS_PASS') ?: 'matournee'
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

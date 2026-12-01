@@ -1,0 +1,5 @@
+build/
+.gradle/
+local.properties
+matournee.keystore
+app/src/main/assets/ma-tournee.html
