@@ -24,6 +24,15 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.nio.charset.Charset;
+import java.io.File;
+import java.net.HttpURLConnection;
+import android.app.AlertDialog;
+import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.IntentFilter;
+import android.provider.Settings;
+import androidx.core.content.FileProvider;
 
 public class MainActivity extends Activity {
     static final String URL = "https://neveris-san.github.io/Mes-apps/ma-tournee.html";
@@ -75,6 +84,62 @@ public class MainActivity extends Activity {
         });
         web.setDownloadListener((u, ua, cd, mt, l) -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception e) { } });
         if (b != null) web.restoreState(b); else web.loadUrl(URL);
+        checkUpdate();
+    }
+
+
+    static final String VERSION_URL = "https://neveris-san.github.io/Mes-apps/apk/version.json";
+    long dlId = -1;
+
+    void checkUpdate() {
+        new Thread(() -> {
+            try {
+                HttpURLConnection c = (HttpURLConnection) new java.net.URL(VERSION_URL + "?cb=" + System.currentTimeMillis()).openConnection();
+                c.setConnectTimeout(8000); c.setReadTimeout(8000); c.setUseCaches(false);
+                java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream()));
+                StringBuilder sb = new StringBuilder(); String l; while ((l = r.readLine()) != null) sb.append(l);
+                JSONObject j = new JSONObject(sb.toString());
+                long cur = Build.VERSION.SDK_INT >= 28 ? getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode() : getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+                if (j.getLong("versionCode") > cur) {
+                    final String url = j.getString("url"), note = j.optString("note", "");
+                    runOnUiThread(() -> new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("Nouvelle version de l'application")
+                        .setMessage("Une mise à jour est disponible." + (note.isEmpty() ? "" : "\n\n" + note))
+                        .setPositiveButton("Mettre à jour", (d, w) -> downloadApk(url))
+                        .setNegativeButton("Plus tard", null).show());
+                }
+            } catch (Exception e) { }
+        }).start();
+    }
+
+    void downloadApk(String url) {
+        try {
+            if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+                android.widget.Toast.makeText(this, "Autorise d'abord l'installation depuis cette application, puis relance la mise à jour.", android.widget.Toast.LENGTH_LONG).show();
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+                return;
+            }
+            File f = new File(getExternalFilesDir(null), "MaTournee-update.apk"); if (f.exists()) f.delete();
+            DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+            DownloadManager.Request rq = new DownloadManager.Request(Uri.parse(url)).setTitle("Ma Tournée – mise à jour")
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE).setDestinationUri(Uri.fromFile(f));
+            dlId = dm.enqueue(rq);
+            android.widget.Toast.makeText(this, "Téléchargement de la mise à jour…", android.widget.Toast.LENGTH_SHORT).show();
+            BroadcastReceiver rc = new BroadcastReceiver() {
+                @Override public void onReceive(Context ctx, Intent i) {
+                    if (i.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1) != dlId) return;
+                    try { unregisterReceiver(this); } catch (Exception e) { }
+                    try {
+                        Uri u = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fp", f);
+                        Intent in = new Intent(Intent.ACTION_VIEW).setDataAndType(u, "application/vnd.android.package-archive")
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(in);
+                    } catch (Exception e) { android.widget.Toast.makeText(MainActivity.this, "Installation impossible : " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show(); }
+                }
+            };
+            IntentFilter flt = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(rc, flt, Context.RECEIVER_EXPORTED); else registerReceiver(rc, flt);
+        } catch (Exception e) { android.widget.Toast.makeText(this, "Mise à jour impossible : " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show(); }
     }
 
     @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
