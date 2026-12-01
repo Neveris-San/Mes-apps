@@ -272,7 +272,8 @@ button,a,.tlist-item{touch-action:manipulation;-webkit-tap-highlight-color:trans
       <button onclick="toggleHomeDrawer();confirmResetLivraisons()" style="width:100%;display:flex;align-items:center;gap:12px;padding:11px 6px;border-radius:8px;border:none;background:none;color:var(--text);font-size:13.5px;text-align:left;cursor:pointer">🔄 Réinitialiser les livraisons</button>
 
       <div style="font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:0.3px;margin:16px 0 6px">OUTILS</div>
-      <button onclick="toggleHomeDrawer();openNfcModal()" style="width:100%;display:flex;align-items:center;gap:12px;padding:11px 6px;border-radius:8px;border:none;background:none;color:var(--text);font-size:13.5px;text-align:left;cursor:pointer">📡 Puces NFC</button>
+      <button id="home-nfc-btn" onclick="toggleHomeDrawer();openNfcModal()" style="width:100%;display:flex;align-items:center;gap:12px;padding:11px 6px;border-radius:8px;border:none;background:none;color:var(--text);font-size:13.5px;text-align:left;cursor:pointer">📡 Puces NFC</button>
+      <button id="home-feat-btn" onclick="toggleHomeDrawer();openFeaturesModal()" style="width:100%;display:none;align-items:center;gap:12px;padding:11px 6px;border-radius:8px;border:none;background:none;color:var(--text);font-size:13.5px;text-align:left;cursor:pointer">🎛 Fonctionnalités par profil</button>
 
       <div style="font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:0.3px;margin:16px 0 6px">COMPTE</div>
       <button onclick="toggleHomeDrawer();openProfileSelectScreen(true)" style="width:100%;display:flex;align-items:center;gap:12px;padding:11px 6px;border-radius:8px;border:none;background:none;color:var(--text);font-size:13.5px;text-align:left;cursor:pointer">👤 Changer de profil</button>
@@ -972,7 +973,7 @@ button,a,.tlist-item{touch-action:manipulation;-webkit-tap-highlight-color:trans
   </div>
 </div>
 
-<script>var APP_BUILD='01/12/2026 16:38:49';var TOURNEES_DATA_VERSION=5;var _fbLoaded=false; /* Interdit fbSaveAll avant le chargement complet */var deliveries=[];var nextId=1;var currentTourneeCode=null;var currentSort='distrib';var stopMeta={};var selectedStops={};var stopTypes={};var distribMode='select';var openGroups={};var editOpenGroups={};var editOpenStreetGroups={};var editGroupByStreet=false;var mergeMode=false;var mergeSelected=[];var moveMode=false;var moveSelected=[];var reorderSelected=[];var reorderMode=false;var editSort='distrib';var dragSrcOrdre=null;var homeMode='distrib';var editScreenCode=null;var navStops=[],navCurrentStop=null,navFollowGPS=true,navWatchId=null,navListVisible=false;var navStartTime=null,navChronoInterval=null;var navMapInstance=null,navUserMarker=null,navStopMarkers={};var pinMapInstance=null,pinMapLayer=null,pinMapMarkers={},pinMapCode=null,pinMapOrdre=null;var tileLayers={main:null,pinmap:null,nav:null,tools:null};var mapLayers={main:'plan',pinmap:'plan',nav:'plan',tools:'plan'};var typeSheetKey=null,typeSheetState={courrier:false,colis:false,recommande:false};var gpsDistanceKm=0,gpsTrackPoints=[];var bottomPanelOpen=false;var navRouteLayer=null;var navLastPan=0;var navPolyline=null;var NAV_START_POINT={lat:43.802192,lng:4.656734,label:'8 place du Colonel Berrurier, 13150 Tarascon'};var currentBureau=null;var selectedBureauTemp=null;var TOURNEES_DATA={};var TOURNEE_CODES=[];var BUREAUX_LIST=['ARLES','CHATEAURENARD','NOVES','SAINT-MARTIN-DE-CRAU','SAINT-REMY-DE-PROVENCE','SALON-DE-PROVENCE','SENAS','TARASCON'];
+<script>var APP_BUILD='01/12/2026 16:46:45';var TOURNEES_DATA_VERSION=5;var _fbLoaded=false; /* Interdit fbSaveAll avant le chargement complet */var deliveries=[];var nextId=1;var currentTourneeCode=null;var currentSort='distrib';var stopMeta={};var selectedStops={};var stopTypes={};var distribMode='select';var openGroups={};var editOpenGroups={};var editOpenStreetGroups={};var editGroupByStreet=false;var mergeMode=false;var mergeSelected=[];var moveMode=false;var moveSelected=[];var reorderSelected=[];var reorderMode=false;var editSort='distrib';var dragSrcOrdre=null;var homeMode='distrib';var editScreenCode=null;var navStops=[],navCurrentStop=null,navFollowGPS=true,navWatchId=null,navListVisible=false;var navStartTime=null,navChronoInterval=null;var navMapInstance=null,navUserMarker=null,navStopMarkers={};var pinMapInstance=null,pinMapLayer=null,pinMapMarkers={},pinMapCode=null,pinMapOrdre=null;var tileLayers={main:null,pinmap:null,nav:null,tools:null};var mapLayers={main:'plan',pinmap:'plan',nav:'plan',tools:'plan'};var typeSheetKey=null,typeSheetState={courrier:false,colis:false,recommande:false};var gpsDistanceKm=0,gpsTrackPoints=[];var bottomPanelOpen=false;var navRouteLayer=null;var navLastPan=0;var navPolyline=null;var NAV_START_POINT={lat:43.802192,lng:4.656734,label:'8 place du Colonel Berrurier, 13150 Tarascon'};var currentBureau=null;var selectedBureauTemp=null;var TOURNEES_DATA={};var TOURNEE_CODES=[];var BUREAUX_LIST=['ARLES','CHATEAURENARD','NOVES','SAINT-MARTIN-DE-CRAU','SAINT-REMY-DE-PROVENCE','SALON-DE-PROVENCE','SENAS','TARASCON'];
 var BUREAU_COORDS={
   'ARLES':[43.6767,4.6278],
   'CHATEAURENARD':[43.8814,4.8535],
@@ -8038,6 +8039,7 @@ window.__nfcNative={
 };
 function nfcSetStatus(msg,kind){var el=document.getElementById('nfc-status');if(!el)return;el.textContent=msg;el.style.color=kind==='err'?'var(--red,#e5484d)':kind==='ok'?'var(--green,#3FCB7A)':'var(--muted)';}
 function openNfcModal(){
+  if(!featureOn('nfc'))return;
   nfcLoad();var m=document.getElementById('nfc-modal');
   if(!m){m=document.createElement('div');m.id='nfc-modal';m.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
     m.addEventListener('click',function(e){if(e.target===m)closeNfcModal();});document.body.appendChild(m);}
@@ -8172,6 +8174,92 @@ function nfcDelete(i){if(confirm('Supprimer cette puce de la liste ?')){_nfc.lis
     },{passive:true});
   });
 })();
+</script>
+<script>
+/* ===== Fonctionnalités activables par profil (réservé à Séverin) ===== */
+var FEATURES=[
+  {key:'nfc',label:'📡 Puces NFC',desc:'Lire, mémoriser et copier des puces NFC',all:false},
+  {key:'outils',label:'🧰 Onglet Outils',desc:'Clients, entreprises, lieux-dits, carte, infos',all:true}
+];
+var FEATURES_CFG={};
+try{FEATURES_CFG=JSON.parse(localStorage.getItem('features_cfg')||'{}')||{};}catch(e){}
+function featureOn(key){
+  try{if(typeof isRootAdmin==='function'&&isRootAdmin())return true;}catch(e){}
+  var f=FEATURES_CFG[key],def=FEATURES.find(function(x){return x.key===key;});
+  if(!f)return def?def.all:true;
+  if(f.all)return true;
+  var n=(typeof currentProfile!=='undefined'&&currentProfile&&currentProfile.name)||'';
+  return !!n&&(f.profiles||[]).indexOf(n)>=0;
+}
+var _featSig='';
+function applyFeatureVisibility(){
+  var sig=((typeof currentProfile!=='undefined'&&currentProfile&&currentProfile.name)||'')+'|'+JSON.stringify(FEATURES_CFG);
+  if(sig===_featSig)return;_featSig=sig;
+  var set=function(id,on,disp){var el=document.getElementById(id);if(el)el.style.display=on?disp:'none';};
+  set('home-nfc-btn',featureOn('nfc'),'flex');
+  set('home-tab-tools',featureOn('outils'),'');
+  var root=false;try{root=isRootAdmin();}catch(e){}
+  set('home-feat-btn',root,'flex');
+  if(!featureOn('outils')){var sc=document.getElementById('screen-tools');if(sc&&sc.style.display!=='none'&&typeof closeToolsScreen==='function'){try{closeToolsScreen();}catch(e){}}}
+}
+setInterval(applyFeatureVisibility,800);setTimeout(applyFeatureVisibility,100);
+function featuresLoad(){
+  if(typeof db==='undefined'||!db)return;
+  try{db.collection('app_data').doc('features').onSnapshot(function(d){
+    FEATURES_CFG=(d&&d.exists&&d.data().cfg)?JSON.parse(d.data().cfg):{};
+    try{localStorage.setItem('features_cfg',JSON.stringify(FEATURES_CFG));}catch(e){}
+    var m=document.getElementById('feat-modal');if(m&&m.style.display!=='none')featRender();
+  },function(){});}catch(e){}
+}
+setTimeout(featuresLoad,1500);
+var _featProfiles=[];
+function openFeaturesModal(){
+  try{if(!isRootAdmin())return;}catch(e){return;}
+  var m=document.getElementById('feat-modal');
+  if(!m){m=document.createElement('div');m.id='feat-modal';m.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
+    m.addEventListener('click',function(e){if(e.target===m)m.style.display='none';});document.body.appendChild(m);}
+  m.style.display='flex';
+  var names={};try{Object.keys(_allBureauProfiles||{}).forEach(function(b){(_allBureauProfiles[b]||[]).forEach(function(p){var n=typeof p==='string'?p:(p&&p.name);if(n)names[n]=1;});});}catch(e){}
+  _featProfiles=Object.keys(names);featRender();
+  if(db){db.collection('app_data').doc('profiles').get().then(function(d){
+    var data=d.exists?d.data():{};Object.keys(data).forEach(function(b){var l=data[b];if(Array.isArray(l))l.forEach(function(p){var n=typeof p==='string'?p:(p&&p.name);if(n)names[n]=1;});});
+    _featProfiles=Object.keys(names);featRender();}).catch(function(){});}
+}
+function featSave(){
+  try{localStorage.setItem('features_cfg',JSON.stringify(FEATURES_CFG));}catch(e){}
+  if(db)db.collection('app_data').doc('features').set({cfg:JSON.stringify(FEATURES_CFG)}).catch(function(){});
+  _featSig='';applyFeatureVisibility();
+}
+function featSetAll(key,on){var f=FEATURES_CFG[key]||(FEATURES_CFG[key]={all:false,profiles:[]});f.all=!!on;if(!f.profiles)f.profiles=[];featSave();featRender();}
+function featToggle(key,name){
+  var def=FEATURES.find(function(x){return x.key===key;});
+  var f=FEATURES_CFG[key]||(FEATURES_CFG[key]={all:def?def.all:false,profiles:[]});
+  if(!f.profiles)f.profiles=[];
+  var i=f.profiles.indexOf(name);if(i>=0)f.profiles.splice(i,1);else f.profiles.push(name);
+  featSave();featRender();
+}
+function featRender(){
+  var m=document.getElementById('feat-modal');if(!m)return;
+  var esc=function(x){return String(x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  var h='<div style="width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--surface);color:var(--text);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))">';
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><div style="font-size:17px;font-weight:800">🎛 Fonctionnalités par profil</div><button onclick="document.getElementById(\'feat-modal\').style.display=\'none\'" style="background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer">✕</button></div>';
+  h+='<div style="font-size:12px;color:var(--muted);margin-bottom:12px">Tu as toujours accès à tout. Coche les profils autorisés pour chaque fonction.</div>';
+  FEATURES.forEach(function(ft){
+    var f=FEATURES_CFG[ft.key]||{all:ft.all,profiles:[]},all=!!f.all;
+    h+='<div style="border:1px solid var(--border);border-radius:12px;padding:11px;margin-bottom:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><div style="font-size:14px;font-weight:800">'+ft.label+'</div><div style="font-size:11.5px;color:var(--muted)">'+esc(ft.desc)+'</div></div>';
+    h+='<button onclick="featSetAll(\''+ft.key+'\','+(!all)+')" style="flex-shrink:0;padding:7px 11px;border-radius:999px;border:1.5px solid var(--accent);background:'+(all?'var(--accent)':'var(--bg)')+';color:'+(all?'#000':'var(--text)')+';font-weight:800;font-size:12px;cursor:pointer">'+(all?'Tout le monde ✔':'Tout le monde')+'</button></div>';
+    if(!all){
+      h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px">';
+      var list=_featProfiles.filter(function(n){return !isAdminName(n);}).sort(function(a,b){return a.localeCompare(b,'fr');});
+      if(!list.length)h+='<span style="font-size:12px;color:var(--muted)">Aucun autre profil.</span>';
+      list.forEach(function(n){var on=(f.profiles||[]).indexOf(n)>=0;
+        h+='<button onclick="featToggle(\''+ft.key+'\',this.dataset.n)" data-n="'+esc(n)+'" style="padding:7px 12px;border-radius:999px;border:1.5px solid '+(on?'var(--green,#3FCB7A)':'var(--border)')+';background:'+(on?'var(--green,#3FCB7A)':'var(--bg)')+';color:'+(on?'#000':'var(--text)')+';font-weight:700;font-size:12.5px;cursor:pointer">'+(on?'✔ ':'')+esc(n)+'</button>';});
+      h+='</div>';
+    }
+    h+='</div>';
+  });
+  h+='</div>';m.innerHTML=h;
+}
 </script>
 </body>
 </html>
