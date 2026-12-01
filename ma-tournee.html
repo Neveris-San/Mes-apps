@@ -147,6 +147,11 @@ body.poste #home-bottom-tabbar{background:rgba(13,27,61,.96)!important}
 .cl-line{font-size:12px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cl-line b{font-weight:800}.cl-line i{font-style:normal;font-weight:500;opacity:.85}.cl-tel{margin-left:6px;background:rgba(63,203,122,.16);border-radius:6px;padding:0 5px;font-size:10px}
 .aes-client{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px}.aes-client-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:11px;font-weight:800;color:var(--accent);letter-spacing:.4px}.aes-client-del{width:28px;height:28px;border-radius:8px;border:none;background:rgba(255,122,102,.16);color:#FF7A66;font-size:13px;cursor:pointer}.aes-client-row{display:flex;gap:8px}.aes-client-f{flex:1;min-width:0}.aes-client-f small{display:block;font-size:10.5px;color:var(--muted);font-weight:700;margin:0 0 4px 2px}.aes-cl-nom{font-weight:700}.aes-client-copy{background:var(--accent-light);border:none;color:var(--accent);border-radius:6px;padding:2px 8px;font-size:10.5px;font-weight:700;cursor:pointer}.aes-client-add{width:100%;border:1.5px dashed var(--accent);background:transparent;color:var(--accent);border-radius:12px;padding:12px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}.aes-client-hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4}
 .nav-contact-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}.nav-contact-row:last-child{border-bottom:none}.nav-contact-n{flex:1;min-width:0}.nav-contact-n b{display:block;font-size:14px;color:var(--text)}.nav-contact-n span{font-size:12px;color:var(--muted)}.nav-contact-call{background:var(--green,#3FCB7A);color:#04210f;border-radius:10px;padding:8px 13px;font-weight:800;font-size:13px;text-decoration:none;flex-shrink:0}
+
+/* Fluidité */
+#tab-clients-list>div,#tab-entreprises-list>div,#tab-lieux-list>div{content-visibility:auto;contain-intrinsic-size:auto 52px}
+#tab-clients-list,#tab-entreprises-list,#tab-lieux-list,#tlist-items,#edit-tlist-items{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+button,a,.tlist-item{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
@@ -967,7 +972,7 @@ body.poste #home-bottom-tabbar{background:rgba(13,27,61,.96)!important}
   </div>
 </div>
 
-<script>var APP_BUILD='01/12/2026 14:52:55';var TOURNEES_DATA_VERSION=5;var _fbLoaded=false; /* Interdit fbSaveAll avant le chargement complet */var deliveries=[];var nextId=1;var currentTourneeCode=null;var currentSort='distrib';var stopMeta={};var selectedStops={};var stopTypes={};var distribMode='select';var openGroups={};var editOpenGroups={};var editOpenStreetGroups={};var editGroupByStreet=false;var mergeMode=false;var mergeSelected=[];var moveMode=false;var moveSelected=[];var reorderSelected=[];var reorderMode=false;var editSort='distrib';var dragSrcOrdre=null;var homeMode='distrib';var editScreenCode=null;var navStops=[],navCurrentStop=null,navFollowGPS=true,navWatchId=null,navListVisible=false;var navStartTime=null,navChronoInterval=null;var navMapInstance=null,navUserMarker=null,navStopMarkers={};var pinMapInstance=null,pinMapLayer=null,pinMapMarkers={},pinMapCode=null,pinMapOrdre=null;var tileLayers={main:null,pinmap:null,nav:null,tools:null};var mapLayers={main:'plan',pinmap:'plan',nav:'plan',tools:'plan'};var typeSheetKey=null,typeSheetState={courrier:false,colis:false,recommande:false};var gpsDistanceKm=0,gpsTrackPoints=[];var bottomPanelOpen=false;var navRouteLayer=null;var navLastPan=0;var navPolyline=null;var NAV_START_POINT={lat:43.802192,lng:4.656734,label:'8 place du Colonel Berrurier, 13150 Tarascon'};var currentBureau=null;var selectedBureauTemp=null;var TOURNEES_DATA={};var TOURNEE_CODES=[];var BUREAUX_LIST=['ARLES','CHATEAURENARD','NOVES','SAINT-MARTIN-DE-CRAU','SAINT-REMY-DE-PROVENCE','SALON-DE-PROVENCE','SENAS','TARASCON'];
+<script>var APP_BUILD='01/12/2026 16:32:54';var TOURNEES_DATA_VERSION=5;var _fbLoaded=false; /* Interdit fbSaveAll avant le chargement complet */var deliveries=[];var nextId=1;var currentTourneeCode=null;var currentSort='distrib';var stopMeta={};var selectedStops={};var stopTypes={};var distribMode='select';var openGroups={};var editOpenGroups={};var editOpenStreetGroups={};var editGroupByStreet=false;var mergeMode=false;var mergeSelected=[];var moveMode=false;var moveSelected=[];var reorderSelected=[];var reorderMode=false;var editSort='distrib';var dragSrcOrdre=null;var homeMode='distrib';var editScreenCode=null;var navStops=[],navCurrentStop=null,navFollowGPS=true,navWatchId=null,navListVisible=false;var navStartTime=null,navChronoInterval=null;var navMapInstance=null,navUserMarker=null,navStopMarkers={};var pinMapInstance=null,pinMapLayer=null,pinMapMarkers={},pinMapCode=null,pinMapOrdre=null;var tileLayers={main:null,pinmap:null,nav:null,tools:null};var mapLayers={main:'plan',pinmap:'plan',nav:'plan',tools:'plan'};var typeSheetKey=null,typeSheetState={courrier:false,colis:false,recommande:false};var gpsDistanceKm=0,gpsTrackPoints=[];var bottomPanelOpen=false;var navRouteLayer=null;var navLastPan=0;var navPolyline=null;var NAV_START_POINT={lat:43.802192,lng:4.656734,label:'8 place du Colonel Berrurier, 13150 Tarascon'};var currentBureau=null;var selectedBureauTemp=null;var TOURNEES_DATA={};var TOURNEE_CODES=[];var BUREAUX_LIST=['ARLES','CHATEAURENARD','NOVES','SAINT-MARTIN-DE-CRAU','SAINT-REMY-DE-PROVENCE','SALON-DE-PROVENCE','SENAS','TARASCON'];
 var BUREAU_COORDS={
   'ARLES':[43.6767,4.6278],
   'CHATEAURENARD':[43.8814,4.8535],
@@ -8142,6 +8147,30 @@ function nfcDelete(i){if(confirm('Supprimer cette puce de la liste ?')){_nfc.lis
     prev=tab;
   };
   openToolsScreen=function(){prev='clients';return _ots.apply(this,arguments);};
+})();
+</script>
+<script>
+/* Recherche : on attend la fin de la frappe avant de recalculer les listes */
+(function(){
+  var ids=['tlist-search','edit-tlist-search','clients-search-input','entreprises-search-input','lieux-search-input','addrdb-search','global-search-input'];
+  ids.forEach(function(id){var el=document.getElementById(id);if(!el||el._deb)return;var f=el.oninput;if(typeof f!=='function')return;el._deb=1;var t;
+    el.oninput=function(e){clearTimeout(t);t=setTimeout(function(){f.call(el,e);},160);};});
+})();
+/* Glisser gauche/droite entre Clients, Entreprises et Lieux-dits */
+(function(){
+  var order=['clients','entreprises','lieux'],sx=0,sy=0,st=0,ok=false;
+  order.forEach(function(k){
+    var el=document.getElementById('tab-'+k);if(!el)return;
+    el.addEventListener('touchstart',function(e){
+      var t=e.touches[0];ok=e.touches.length===1&&!(e.target.closest&&e.target.closest('input,textarea,select'));sx=t.clientX;sy=t.clientY;st=Date.now();
+    },{passive:true});
+    el.addEventListener('touchend',function(e){
+      if(!ok)return;ok=false;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+      if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6||Date.now()-st>700)return;
+      var i=order.indexOf(typeof toolsTab==='string'?toolsTab:k),n=i+(dx<0?1:-1);
+      if(n>=0&&n<order.length)switchToolsTab(order[n]);
+    },{passive:true});
+  });
 })();
 </script>
 </body>
