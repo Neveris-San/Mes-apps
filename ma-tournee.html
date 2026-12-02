@@ -974,7 +974,7 @@ button,a,.tlist-item{touch-action:manipulation;-webkit-tap-highlight-color:trans
   </div>
 </div>
 
-<script>var APP_BUILD='02/12/2026 15:06:33';var TOURNEES_DATA_VERSION=5;var _fbLoaded=false; /* Interdit fbSaveAll avant le chargement complet */var deliveries=[];var nextId=1;var currentTourneeCode=null;var currentSort='distrib';var stopMeta={};var selectedStops={};var stopTypes={};var distribMode='select';var openGroups={};var editOpenGroups={};var editOpenStreetGroups={};var editGroupByStreet=false;var mergeMode=false;var mergeSelected=[];var moveMode=false;var moveSelected=[];var reorderSelected=[];var reorderMode=false;var editSort='distrib';var dragSrcOrdre=null;var homeMode='distrib';var editScreenCode=null;var navStops=[],navCurrentStop=null,navFollowGPS=true,navWatchId=null,navListVisible=false;var navStartTime=null,navChronoInterval=null;var navMapInstance=null,navUserMarker=null,navStopMarkers={};var pinMapInstance=null,pinMapLayer=null,pinMapMarkers={},pinMapCode=null,pinMapOrdre=null;var tileLayers={main:null,pinmap:null,nav:null,tools:null};var mapLayers={main:'plan',pinmap:'plan',nav:'plan',tools:'plan'};var typeSheetKey=null,typeSheetState={courrier:false,colis:false,recommande:false};var gpsDistanceKm=0,gpsTrackPoints=[];var bottomPanelOpen=false;var navRouteLayer=null;var navLastPan=0;var navPolyline=null;var NAV_START_POINT={lat:43.802192,lng:4.656734,label:'8 place du Colonel Berrurier, 13150 Tarascon'};var currentBureau=null;var selectedBureauTemp=null;var TOURNEES_DATA={};var TOURNEE_CODES=[];var BUREAUX_LIST=['ARLES','CHATEAURENARD','NOVES','SAINT-MARTIN-DE-CRAU','SAINT-REMY-DE-PROVENCE','SALON-DE-PROVENCE','SENAS','TARASCON'];
+<script>var APP_BUILD='02/12/2026 15:13:49';var TOURNEES_DATA_VERSION=5;var _fbLoaded=false; /* Interdit fbSaveAll avant le chargement complet */var deliveries=[];var nextId=1;var currentTourneeCode=null;var currentSort='distrib';var stopMeta={};var selectedStops={};var stopTypes={};var distribMode='select';var openGroups={};var editOpenGroups={};var editOpenStreetGroups={};var editGroupByStreet=false;var mergeMode=false;var mergeSelected=[];var moveMode=false;var moveSelected=[];var reorderSelected=[];var reorderMode=false;var editSort='distrib';var dragSrcOrdre=null;var homeMode='distrib';var editScreenCode=null;var navStops=[],navCurrentStop=null,navFollowGPS=true,navWatchId=null,navListVisible=false;var navStartTime=null,navChronoInterval=null;var navMapInstance=null,navUserMarker=null,navStopMarkers={};var pinMapInstance=null,pinMapLayer=null,pinMapMarkers={},pinMapCode=null,pinMapOrdre=null;var tileLayers={main:null,pinmap:null,nav:null,tools:null};var mapLayers={main:'plan',pinmap:'plan',nav:'plan',tools:'plan'};var typeSheetKey=null,typeSheetState={courrier:false,colis:false,recommande:false};var gpsDistanceKm=0,gpsTrackPoints=[];var bottomPanelOpen=false;var navRouteLayer=null;var navLastPan=0;var navPolyline=null;var NAV_START_POINT={lat:43.802192,lng:4.656734,label:'8 place du Colonel Berrurier, 13150 Tarascon'};var currentBureau=null;var selectedBureauTemp=null;var TOURNEES_DATA={};var TOURNEE_CODES=[];var BUREAUX_LIST=['ARLES','CHATEAURENARD','NOVES','SAINT-MARTIN-DE-CRAU','SAINT-REMY-DE-PROVENCE','SALON-DE-PROVENCE','SENAS','TARASCON'];
 var BUREAU_COORDS={
   'ARLES':[43.6767,4.6278],
   'CHATEAURENARD':[43.8814,4.8535],
@@ -3396,6 +3396,23 @@ function fbRecordBaselines(){
 }
 /* Chaque tournée est stockée dans son propre document (app_data/tour_<CODE>) : le document unique 'tournees' approchait la limite de 1 Mo. */
 var SPLIT_CODES=['TM01','TL02','TL03','TL04','TM05','TM06','FERRAGES','TM07','TM08','TM09','TM10','TM11','TC9002','TC9003','TC9004'];
+/* Cache local (IndexedDB) des tournées : on ne relit en ligne que celles modifiées depuis (révision dans app_data/tour_meta). */
+function _tcOpen(){return new Promise(function(res){try{var r=indexedDB.open('matournee_tc',1);r.onupgradeneeded=function(){r.result.createObjectStore('t');};r.onsuccess=function(){res(r.result);};r.onerror=function(){res(null);};}catch(e){res(null);}});}
+function _tcGet(k){return _tcOpen().then(function(d){return d?new Promise(function(res){try{var q=d.transaction('t').objectStore('t').get(k);q.onsuccess=function(){res(q.result||null);};q.onerror=function(){res(null);};}catch(e){res(null);}}):null;});}
+function _tcPut(k,v){return _tcOpen().then(function(d){return d?new Promise(function(res){try{var t=d.transaction('t','readwrite');t.objectStore('t').put(v,k);t.oncomplete=function(){res(true);};t.onerror=function(){res(false);};}catch(e){res(false);}}):false;});}
+function fbLoadSplit(){
+  return db.collection('app_data').doc('tour_meta').get().catch(function(){return null;}).then(function(md){
+    var revs=(md&&md.exists&&md.data().revs)||{};
+    return Promise.all(SPLIT_CODES.map(function(c){
+      var rev=revs[c];
+      var fetchIt=function(){return db.collection('app_data').doc('tour_'+c).get().then(function(d){if(d.exists&&rev){var v=d.data()[c];if(v)_tcPut(c,{rev:rev,v:v});}return d;}).catch(function(){return null;});};
+      if(!rev)return fetchIt();
+      return _tcGet(c).then(function(cached){
+        if(cached&&cached.rev===rev&&cached.v){return {exists:true,data:function(){var o={};o[c]=(typeof structuredClone==='function')?structuredClone(cached.v):JSON.parse(JSON.stringify(cached.v));return o;}};}
+        return fetchIt();});
+    }));
+  });
+}
 function fbSaveAll(forceCode){if(!db||!_fbLoaded)return;try{var toSave={};var __pend={};var allCodes=[];Object.keys(BUREAU_TOURNEES).forEach(function(b){(BUREAU_TOURNEES[b]||[]).forEach(function(code){if(allCodes.indexOf(code)<0)allCodes.push(code);});});allCodes.forEach(function(code){if(TOURNEES_DATA[code]){
       var t=TOURNEES_DATA[code];
       /* Ne sauvegarder que si la tournée a des données réelles
@@ -3431,7 +3448,7 @@ var hasMain=Object.keys(toSave).length>0||Object.keys(updD).length>0;
 if(hasMain){var _grp={};function _G(c){var id='tour_'+c;return _grp[id]||(_grp[id]={set:{},upd:{}});}
 Object.keys(toSave).forEach(function(k){_G(k).set[k]=toSave[k];var e=toSave[k];if(e&&e.coords)_G(k).upd[k+'.coords']=e.coords;});
 Object.keys(updD).forEach(function(k0){_G(k0.split('.')[0]).upd[k0]=updD[k0];});
-Promise.all(Object.keys(_grp).map(function(id){var g=_grp[id],ref=db.collection('app_data').doc(id);return ref.set(g.set,{merge:true}).then(function(){if(Object.keys(g.upd).length)return ref.update(g.upd);});})).then(function(){Object.keys(__pend).forEach(function(c){_fbSig[c]=__pend[c];});Object.keys(pendDone).forEach(function(c){_fbDoneSig[c]=pendDone[c];});showSyncStatus('saved');}).catch(function(e){showSyncStatus('error');});}
+Promise.all(Object.keys(_grp).map(function(id){var g=_grp[id],ref=db.collection('app_data').doc(id);return ref.set(g.set,{merge:true}).then(function(){if(Object.keys(g.upd).length)return ref.update(g.upd);});})).then(function(){var _rv={};Object.keys(_grp).forEach(function(id){_rv[id.replace(/^tour_/,'')]=Date.now();});return db.collection('app_data').doc('tour_meta').set({revs:_rv},{merge:true});}).then(function(){Object.keys(__pend).forEach(function(c){_fbSig[c]=__pend[c];});Object.keys(pendDone).forEach(function(c){_fbDoneSig[c]=pendDone[c];});showSyncStatus('saved');}).catch(function(e){showSyncStatus('error');});}
 if(Object.keys(updR).length){db.collection('app_data').doc('tournee_renfort_meta').update(updR).then(function(){if(pendDone['RENFORT']!==undefined)_fbDoneSig['RENFORT']=pendDone['RENFORT'];}).catch(function(){});}
 if(renfortEntry){var renfortAddrs=renfortEntry.adresses||[];delete renfortEntry.adresses;var RENFORT_CHUNK_SIZE=800;var chunkCount=Math.max(1,Math.ceil(renfortAddrs.length/RENFORT_CHUNK_SIZE));renfortEntry.chunkCount=chunkCount;db.collection('app_data').doc('tournee_renfort_meta').set({RENFORT:renfortEntry},{merge:true}).then(function(){if(__renSig!==undefined)_fbSig['RENFORT']=__renSig;}).catch(function(e){showSyncStatus('error');});for(var rci=0;rci<chunkCount;rci++){var rslice=renfortAddrs.slice(rci*RENFORT_CHUNK_SIZE,(rci+1)*RENFORT_CHUNK_SIZE);db.collection('app_data').doc('tournee_renfort_chunk_'+rci).set({adresses:rslice}).catch(function(e){showSyncStatus('error');});}for(var rcx=chunkCount;rcx<chunkCount+3;rcx++){db.collection('app_data').doc('tournee_renfort_chunk_'+rcx).set({adresses:[]}).catch(function(){});}}
 var __bSig=JSON.stringify(bureauData);if(__bSig!==_fbBureauSig){_fbBureauSig=__bSig;db.collection('app_data').doc('bureaux').set(bureauData);}
@@ -3452,7 +3469,7 @@ db.collection('app_data').doc('tournee_renfort_meta').get().then(function(renfor
     return renfortMeta;
   });
 }).catch(function(){return null;}).then(function(preloadedRenfortEntry){
-Promise.all([db.collection('app_data').doc('tournees').get(),db.collection('app_data').doc('bureaux').get(),db.collection('app_data').doc('infos').get()].concat(SPLIT_CODES.map(function(c){return db.collection('app_data').doc('tour_'+c).get().catch(function(){return null;});}))).then(function(results){var tourneeDoc=results[0],bureauDoc=results[1],infosDoc=results[2],splitDocs=results.slice(3);if(bureauDoc.exists){
+Promise.all([Promise.resolve({exists:false}),db.collection('app_data').doc('bureaux').get(),db.collection('app_data').doc('infos').get(),fbLoadSplit()]).then(function(results){var tourneeDoc=results[0],bureauDoc=results[1],infosDoc=results[2],splitDocs=results[3];if(bureauDoc.exists){
       var bd=bureauDoc.data();
       var STATIC_BUREAUX={'TARASCON':['TM01','TL02','TL03','TL04','TM05','TM06','FERRAGES','TM07','TM08','TM09','TM10','TM11','TC9002','TC9003','TC9004','RENFORT']};
       Object.keys(bd).forEach(function(b){
@@ -7835,7 +7852,7 @@ function showBackupInfo(){
   }
 }
 function purgeFirebaseAndReset(){if(!db)return;var clean={_version:TOURNEES_DATA_VERSION};Promise.all([db.collection('app_data').doc('tournees').set(clean)].concat(SPLIT_CODES.map(function(c){return db.collection('app_data').doc('tour_'+c).set({});}))).then(function(){showToast('Firebase purgé ✓');}).catch(function(){showToast('Erreur purge Firebase');});try{localStorage.removeItem('tournee_done_v1');localStorage.removeItem('bureau_tournees_v1');localStorage.removeItem('infos_utiles_v1');}catch(e){}}
-function clearLocalCacheOnly(){
+function clearLocalCacheOnly(){try{indexedDB.deleteDatabase('matournee_tc');}catch(e){}
   try{
     localStorage.removeItem('tournee_done_v1');
     localStorage.removeItem('bureau_tournees_v1');
