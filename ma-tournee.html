@@ -974,7 +974,7 @@ button,a,.tlist-item{touch-action:manipulation;-webkit-tap-highlight-color:trans
   </div>
 </div>
 
-<script>var APP_BUILD='02/12/2026 15:13:49';var TOURNEES_DATA_VERSION=5;var _fbLoaded=false; /* Interdit fbSaveAll avant le chargement complet */var deliveries=[];var nextId=1;var currentTourneeCode=null;var currentSort='distrib';var stopMeta={};var selectedStops={};var stopTypes={};var distribMode='select';var openGroups={};var editOpenGroups={};var editOpenStreetGroups={};var editGroupByStreet=false;var mergeMode=false;var mergeSelected=[];var moveMode=false;var moveSelected=[];var reorderSelected=[];var reorderMode=false;var editSort='distrib';var dragSrcOrdre=null;var homeMode='distrib';var editScreenCode=null;var navStops=[],navCurrentStop=null,navFollowGPS=true,navWatchId=null,navListVisible=false;var navStartTime=null,navChronoInterval=null;var navMapInstance=null,navUserMarker=null,navStopMarkers={};var pinMapInstance=null,pinMapLayer=null,pinMapMarkers={},pinMapCode=null,pinMapOrdre=null;var tileLayers={main:null,pinmap:null,nav:null,tools:null};var mapLayers={main:'plan',pinmap:'plan',nav:'plan',tools:'plan'};var typeSheetKey=null,typeSheetState={courrier:false,colis:false,recommande:false};var gpsDistanceKm=0,gpsTrackPoints=[];var bottomPanelOpen=false;var navRouteLayer=null;var navLastPan=0;var navPolyline=null;var NAV_START_POINT={lat:43.802192,lng:4.656734,label:'8 place du Colonel Berrurier, 13150 Tarascon'};var currentBureau=null;var selectedBureauTemp=null;var TOURNEES_DATA={};var TOURNEE_CODES=[];var BUREAUX_LIST=['ARLES','CHATEAURENARD','NOVES','SAINT-MARTIN-DE-CRAU','SAINT-REMY-DE-PROVENCE','SALON-DE-PROVENCE','SENAS','TARASCON'];
+<script>var APP_BUILD='05/12/2026 21:06:29';var TOURNEES_DATA_VERSION=5;var _fbLoaded=false; /* Interdit fbSaveAll avant le chargement complet */var deliveries=[];var nextId=1;var currentTourneeCode=null;var currentSort='distrib';var stopMeta={};var selectedStops={};var stopTypes={};var distribMode='select';var openGroups={};var editOpenGroups={};var editOpenStreetGroups={};var editGroupByStreet=false;var mergeMode=false;var mergeSelected=[];var moveMode=false;var moveSelected=[];var reorderSelected=[];var reorderMode=false;var editSort='distrib';var dragSrcOrdre=null;var homeMode='distrib';var editScreenCode=null;var navStops=[],navCurrentStop=null,navFollowGPS=true,navWatchId=null,navListVisible=false;var navStartTime=null,navChronoInterval=null;var navMapInstance=null,navUserMarker=null,navStopMarkers={};var pinMapInstance=null,pinMapLayer=null,pinMapMarkers={},pinMapCode=null,pinMapOrdre=null;var tileLayers={main:null,pinmap:null,nav:null,tools:null};var mapLayers={main:'plan',pinmap:'plan',nav:'plan',tools:'plan'};var typeSheetKey=null,typeSheetState={courrier:false,colis:false,recommande:false};var gpsDistanceKm=0,gpsTrackPoints=[];var bottomPanelOpen=false;var navRouteLayer=null;var navLastPan=0;var navPolyline=null;var NAV_START_POINT={lat:43.802192,lng:4.656734,label:'8 place du Colonel Berrurier, 13150 Tarascon'};var currentBureau=null;var selectedBureauTemp=null;var TOURNEES_DATA={};var TOURNEE_CODES=[];var BUREAUX_LIST=['ARLES','CHATEAURENARD','NOVES','SAINT-MARTIN-DE-CRAU','SAINT-REMY-DE-PROVENCE','SALON-DE-PROVENCE','SENAS','TARASCON'];
 var BUREAU_COORDS={
   'ARLES':[43.6767,4.6278],
   'CHATEAURENARD':[43.8814,4.8535],
@@ -2976,7 +2976,7 @@ function addrDbDoAdd(afterOrdre){
   if(!confirm('Ajouter « '+((a.num?a.num+' ':'')+a.rue)+' » à '+code+' ?'))return;
   addrDbBackup([code],'Ajout '+code);
   var copy=JSON.parse(JSON.stringify(a));
-  copy.ordre=0;delete copy.pinned;delete copy.b;
+  copy.ordre=0;copy.id=newAddrId();delete copy.pinned;delete copy.b;
   var idx;
   if(afterOrdre===0)idx=0;
   else if(afterOrdre<0)idx=t.adresses.length;
@@ -3352,6 +3352,7 @@ function fbSaveDebounced(){if(fbSyncTimeout)clearTimeout(fbSyncTimeout);fbSyncTi
 /* Construit l'entrée Firestore d'une tournée (hors avancement « done », stocké par personne) */
 function fbBuildEntry(code){
   var t=TOURNEES_DATA[code];var STATIC_FB=['TM06','FERRAGES','TL02'];
+      try{ensureAddrIds(t);}catch(e){}
       var coords={},edits={};
       (TOURNEES_DATA[code].adresses||[]).forEach(function(a){
         if(a.lat&&a.lng)coords[a.ordre]={lat:a.lat,lng:a.lng};
@@ -3375,19 +3376,107 @@ function fbBuildEntry(code){
       var fbEntry={courrierState:TOURNEES_DATA[code].courrierState||{},notes:TOURNEES_DATA[code].notes||{},coords:coords,edits:edits};if(t.splitOrdre)fbEntry.splitOrdre=t.splitOrdre;if(t.routeWaypoints&&t.routeWaypoints.length)fbEntry.routeWaypoints=t.routeWaypoints;
       /* Sauvegarder les adresses complètes si pas statique OU structure modifiée */
       if((STATIC_FB.indexOf(code)<0||t._restructured)&&TOURNEES_DATA[code].adresses&&TOURNEES_DATA[code].adresses.length>0){
-        fbEntry.adresses=TOURNEES_DATA[code].adresses.map(function(a){return{ordre:a.ordre,num:a.num||'',rue:a.rue||'',nom:a.nom||'',complement:a.complement||'',lieu_dit:a.lieu_dit||'',entreprise:a.entreprise||'',cp_ville:a.cp_ville||'',nbBal:a.nbBal||1,boites:(a.boites||[]).map(function(b){return Object.assign({},b,{hasPresse:!!b.hasPresse,presseNom:b.presseNom||''});}),tel:a.tel||'',lat:a.lat||null,lng:a.lng||null,note:a.note||'',noteHistory:a.noteHistory||[],photos:a.photos||[],groupLieuDit:a.groupLieuDit||'',hasPresse:!!a.hasPresse,presseNom:a.presseNom||'',ip:!!a.ip,clients:a.clients||[]};});
+        fbEntry.adresses=TOURNEES_DATA[code].adresses.map(function(a){return{id:a.id,ordre:a.ordre,num:a.num||'',rue:a.rue||'',nom:a.nom||'',complement:a.complement||'',lieu_dit:a.lieu_dit||'',entreprise:a.entreprise||'',cp_ville:a.cp_ville||'',nbBal:a.nbBal||1,boites:(a.boites||[]).map(function(b){return Object.assign({},b,{hasPresse:!!b.hasPresse,presseNom:b.presseNom||''});}),tel:a.tel||'',lat:a.lat||null,lng:a.lng||null,note:a.note||'',noteHistory:a.noteHistory||[],photos:a.photos||[],groupLieuDit:a.groupLieuDit||'',hasPresse:!!a.hasPresse,presseNom:a.presseNom||'',ip:!!a.ip,clients:a.clients||[]};});
         if(t._restructured)fbEntry._restructured=true;
       }
   return fbEntry;
 }
+
+/* ===== Fusion à l'enregistrement (3 versions : base = dernier état connu, local = mes modifs, distant = état en ligne) =====
+   Deux personnes qui modifient des adresses différentes d'une même tournée ne s'écrasent plus. */
+function _cj(x){if(x===null||typeof x!=='object')return JSON.stringify(x===undefined?null:x);if(Array.isArray(x))return '['+x.map(_cj).join(',')+']';return '{'+Object.keys(x).sort().filter(function(k){return x[k]!==undefined;}).map(function(k){return JSON.stringify(k)+':'+_cj(x[k]);}).join(',')+'}';}
+function _cja(a){if(!a)return '';var c={};Object.keys(a).forEach(function(k){if(k!=='ordre')c[k]=a[k];});return _cj(c);}
+function fbMergeAdr(base,loc,rem){
+  var idx=function(l){var m={};l.forEach(function(a){m[a.id]=a;});return m;};
+  var B=idx(base),L=idx(loc),R=idx(rem),out={},ids={},fields={};
+  [loc,rem].forEach(function(l){l.forEach(function(a){ids[a.id]=1;Object.keys(a).forEach(function(k){fields[k]=1;});});});
+  Object.keys(ids).forEach(function(id){
+    var b=B[id],l=L[id],r=R[id];
+    if(l&&r){
+      var m={};
+      Object.keys(fields).forEach(function(f){
+        if(f==='ordre')return;
+        var lv=l[f],rv=r[f];
+        m[f]=(b&&_cj(lv)===_cj(b[f]))?rv:lv;
+        if(m[f]===undefined)delete m[f];
+      });
+      m.id=id;out[id]=m;
+    }else if(l){if(!b||_cja(l)!==_cja(b))out[id]=l;}      /* supprimée en ligne : on la retire, sauf si je l'ai modifiée */
+    else if(r){if(!b||_cja(r)!==_cja(b))out[id]=r;}      /* supprimée chez moi : idem côté distant */
+  });
+  var bo=base.map(function(a){return a.id;}),lo=loc.map(function(a){return a.id;}),ro=rem.map(function(a){return a.id;});
+  var lr=_cj(bo.filter(function(x){return L[x];}))!==_cj(lo.filter(function(x){return B[x];}));
+  var rr=_cj(bo.filter(function(x){return R[x];}))!==_cj(ro.filter(function(x){return B[x];}));
+  var prim=(rr&&!lr)?ro:lo,sec=(rr&&!lr)?lo:ro;
+  var seq=prim.filter(function(x){return out[x];}),inSeq={};seq.forEach(function(x){inSeq[x]=1;});
+  sec.forEach(function(id,i){
+    if(inSeq[id]||!out[id])return;
+    var p=i-1;while(p>=0&&!inSeq[sec[p]])p--;
+    seq.splice(p>=0?seq.indexOf(sec[p])+1:0,0,id);inSeq[id]=1;
+  });
+  Object.keys(out).forEach(function(id){if(!inSeq[id]){seq.push(id);inSeq[id]=1;}});
+  return seq.map(function(id,i){var a=out[id];a.ordre=i+1;return a;});
+}
+var _FB_EF=['nom','entreprise','complement','lieu_dit','tel','note','noteHistory','photos','groupLieuDit','hasPresse','presseNom','ip','clients','rue','num','cp_ville','boites'];
+/* Reporte localement ce qui vient des autres (sans écraser ce que je viens de modifier pendant l'envoi). */
+function fbAdoptMerged(code,sent,merged){
+  var t=TOURNEES_DATA[code];if(!t||!t.adresses)return false;
+  var S={};sent.forEach(function(a){S[a.id]=a;});var cur={};t.adresses.forEach(function(a){cur[a.id]=a;});
+  var oldOrd={},list=[],changed=false,inM={};
+  t.adresses.forEach(function(a){oldOrd[a.ordre]=a.ordre;});
+  merged.forEach(function(m){
+    inM[m.id]=1;var a=cur[m.id];
+    if(!a){a=JSON.parse(JSON.stringify(m));list.push(a);changed=true;return;}
+    var l=S[m.id];
+    Object.keys(m).forEach(function(f){
+      if(f==='ordre'||f==='id'||!l)return;
+      if(_cj(a[f])===_cj(l[f])&&_cj(m[f])!==_cj(l[f])){a[f]=JSON.parse(JSON.stringify(m[f]));if(_FB_EF.indexOf(f)>=0){if(!a._edited)a._edited={};a._edited[f]=true;}changed=true;}
+    });
+    list.push(a);
+  });
+  t.adresses.forEach(function(a){if(!inM[a.id]&&!S[a.id])list.push(a);else if(!inM[a.id]&&S[a.id])changed=true;});
+  var ordMap={},reord=false;
+  list.forEach(function(a,i){if(cur[a.id]){ordMap[cur[a.id].ordre]=i+1;if(cur[a.id].ordre!==i+1)reord=true;}});
+  if(list.length!==t.adresses.length)reord=true;
+  t.adresses=list;list.forEach(function(a,i){a.ordre=i+1;});
+  if(reord)remapOrdreKeyedState(t,ordMap);
+  return changed||reord;
+}
+
+function fbTxSave(code,entry,base){
+  var ref=db.collection('app_data').doc('tour_'+code);
+  return db.runTransaction(function(tx){return tx.get(ref).then(function(d){
+    var rem=d.exists?(d.data()[code]||null):null,out={written:false};
+    var remOk=!!(rem&&rem.adresses&&rem.adresses.length&&rem.adresses.every(function(a){return a.id;}));
+    var merged=remOk?fbMergeAdr(base,entry.adresses,rem.adresses):entry.adresses;
+    var fin=Object.assign({},rem||{},entry);fin.adresses=merged;
+    var coords={};merged.forEach(function(a){if(a.lat&&a.lng)coords[a.ordre]={lat:a.lat,lng:a.lng};});fin.coords=coords;
+    if(remOk){
+      var mo={};merged.forEach(function(a){mo[a.id]=a.ordre;});
+      var ed={};
+      var addEd=function(edits,list){Object.keys(edits||{}).forEach(function(k){var a=list.filter(function(x){return String(x.ordre)===k;})[0];if(a&&mo[a.id]!==undefined)ed[mo[a.id]]=edits[k];});};
+      addEd(rem.edits,rem.adresses);addEd(entry.edits,entry.adresses);
+      fin.edits=ed;fin._restructured=true;
+    }
+    out.sent=entry.adresses;out.merged=merged;
+    if(rem&&_cj(fin)===_cj(rem))return out;
+    if(d.exists){var u={};u[code]=fin;tx.update(ref,u);}else{var w={};w[code]=fin;tx.set(ref,w);}
+    out.written=true;return out;
+  });}).then(function(out){
+    var ch=false;try{ch=fbAdoptMerged(code,out.sent,out.merged);}catch(e){}
+    _fbBase[code]=JSON.parse(JSON.stringify(out.merged));
+    if(ch){try{updateHomeCards();if(currentTourneeCode===code)renderTList();if(editScreenCode===code)renderEditList();}catch(e){}setTimeout(function(){try{saveTourneeData();}catch(e){}},400);}
+    return out;
+  });
+}
 /* Empreintes de ce qui est en ligne (à jour au chargement / à la dernière sauvegarde) :
    on ne réécrit QUE ce que CET appareil a réellement modifié. Sinon un téléphone resté ouvert avec une
    ancienne version d'une tournée (ex. TM07) l'écrasait à chaque sauvegarde d'une autre (ex. TM06). */
-var _fbSig={},_fbDoneSig={},_fbBureauSig=null,_fbInfosSig=null;
+var _fbSig={},_fbBase={},_fbDoneSig={},_fbBureauSig=null,_fbInfosSig=null;
 function fbRecordBaselines(){
   try{
     Object.keys(TOURNEES_DATA).forEach(function(c){var t=TOURNEES_DATA[c];if(!t||t._multi||t._lazy)return;
-      try{_fbSig[c]=JSON.stringify(fbBuildEntry(c));}catch(e){}
+      try{var _be=fbBuildEntry(c);_fbSig[c]=JSON.stringify(_be);_fbBase[c]=_be.adresses?JSON.parse(JSON.stringify(_be.adresses)):null;}catch(e){}
       _fbDoneSig[c]=JSON.stringify(t.done||{});});
     var bd={};Object.keys(BUREAU_TOURNEES).forEach(function(b){if(BUREAU_TOURNEES[b]&&BUREAU_TOURNEES[b].length>0)bd[b]=BUREAU_TOURNEES[b];});
     _fbBureauSig=JSON.stringify(bd);
@@ -3443,12 +3532,12 @@ var renfortEntry=toSave['RENFORT'];if(renfortEntry)delete toSave['RENFORT'];
 var __renSig=__pend['RENFORT'];delete __pend['RENFORT'];
 /* avancement (par personne) : seulement ce qui a changé */
 var mk=myDoneKey(),updD={},updR={},pendDone={};
-Object.keys(TOURNEES_DATA).forEach(function(k){var tk=TOURNEES_DATA[k];if(!tk||tk._multi||tk._lazy)return;var d=tk.done||{};var has=Object.keys(d).length>0||(tk._doneBy&&(mk in tk._doneBy));if(!has)return;var ds=JSON.stringify(d);if(!(forceCode===true||forceCode===k)&&_fbDoneSig[k]===ds)return;(k==='RENFORT'?updR:updD)[k+'.doneBy.'+mk]=d;pendDone[k]=ds;if(!tk._doneBy)tk._doneBy={};tk._doneBy[mk]=d;});
+Object.keys(TOURNEES_DATA).forEach(function(k){var tk=TOURNEES_DATA[k];if(!tk||tk._multi||tk._lazy)return;var d=tk.done||{};var has=Object.keys(d).length>0||(tk._doneBy&&(mk in tk._doneBy));if(!has)return;var ds=JSON.stringify(d);if(!(forceCode===true||forceCode===k)&&_fbDoneSig[k]===ds)return;(k==='RENFORT'?updR:updD)[k+'.doneBy.'+mk]=(k==='RENFORT'?d:doneToIds(tk,d));pendDone[k]=ds;if(!tk._doneBy)tk._doneBy={};tk._doneBy[mk]=d;});
 var hasMain=Object.keys(toSave).length>0||Object.keys(updD).length>0;
-if(hasMain){var _grp={};function _G(c){var id='tour_'+c;return _grp[id]||(_grp[id]={set:{},upd:{}});}
+if(hasMain){var _grp={},_rvChanged={};function _G(c){var id='tour_'+c;return _grp[id]||(_grp[id]={set:{},upd:{}});}
 Object.keys(toSave).forEach(function(k){_G(k).set[k]=toSave[k];var e=toSave[k];if(e&&e.coords)_G(k).upd[k+'.coords']=e.coords;});
 Object.keys(updD).forEach(function(k0){_G(k0.split('.')[0]).upd[k0]=updD[k0];});
-Promise.all(Object.keys(_grp).map(function(id){var g=_grp[id],ref=db.collection('app_data').doc(id);return ref.set(g.set,{merge:true}).then(function(){if(Object.keys(g.upd).length)return ref.update(g.upd);});})).then(function(){var _rv={};Object.keys(_grp).forEach(function(id){_rv[id.replace(/^tour_/,'')]=Date.now();});return db.collection('app_data').doc('tour_meta').set({revs:_rv},{merge:true});}).then(function(){Object.keys(__pend).forEach(function(c){_fbSig[c]=__pend[c];});Object.keys(pendDone).forEach(function(c){_fbDoneSig[c]=pendDone[c];});showSyncStatus('saved');}).catch(function(e){showSyncStatus('error');});}
+Promise.all(Object.keys(_grp).map(function(id){var g=_grp[id],ref=db.collection('app_data').doc(id),code=id.replace(/^tour_/,''),en=g.set[code];if(en&&en.adresses&&_fbBase[code]&&db.runTransaction){return fbTxSave(code,en,_fbBase[code]).then(function(r){if(r.written)_rvChanged[code]=1;var u={};Object.keys(g.upd).forEach(function(k){if(k.indexOf('.coords')<0)u[k]=g.upd[k];});if(Object.keys(u).length){_rvChanged[code]=1;return ref.update(u);}});}return ref.set(g.set,{merge:true}).then(function(){_rvChanged[code]=1;if(en&&en.adresses)_fbBase[code]=JSON.parse(JSON.stringify(en.adresses));if(Object.keys(g.upd).length)return ref.update(g.upd);});})).then(function(){var _rv={};Object.keys(_rvChanged).forEach(function(c){_rv[c]=Date.now();});if(!Object.keys(_rv).length)return;return db.collection('app_data').doc('tour_meta').set({revs:_rv},{merge:true});}).then(function(){Object.keys(__pend).forEach(function(c){_fbSig[c]=__pend[c];});Object.keys(pendDone).forEach(function(c){_fbDoneSig[c]=pendDone[c];});showSyncStatus('saved');}).catch(function(e){showSyncStatus('error');});}
 if(Object.keys(updR).length){db.collection('app_data').doc('tournee_renfort_meta').update(updR).then(function(){if(pendDone['RENFORT']!==undefined)_fbDoneSig['RENFORT']=pendDone['RENFORT'];}).catch(function(){});}
 if(renfortEntry){var renfortAddrs=renfortEntry.adresses||[];delete renfortEntry.adresses;var RENFORT_CHUNK_SIZE=800;var chunkCount=Math.max(1,Math.ceil(renfortAddrs.length/RENFORT_CHUNK_SIZE));renfortEntry.chunkCount=chunkCount;db.collection('app_data').doc('tournee_renfort_meta').set({RENFORT:renfortEntry},{merge:true}).then(function(){if(__renSig!==undefined)_fbSig['RENFORT']=__renSig;}).catch(function(e){showSyncStatus('error');});for(var rci=0;rci<chunkCount;rci++){var rslice=renfortAddrs.slice(rci*RENFORT_CHUNK_SIZE,(rci+1)*RENFORT_CHUNK_SIZE);db.collection('app_data').doc('tournee_renfort_chunk_'+rci).set({adresses:rslice}).catch(function(e){showSyncStatus('error');});}for(var rcx=chunkCount;rcx<chunkCount+3;rcx++){db.collection('app_data').doc('tournee_renfort_chunk_'+rcx).set({adresses:[]}).catch(function(){});}}
 var __bSig=JSON.stringify(bureauData);if(__bSig!==_fbBureauSig){_fbBureauSig=__bSig;db.collection('app_data').doc('bureaux').set(bureauData);}
@@ -4539,12 +4628,23 @@ function getProfilesForBureau(){
   else{list.unshift(globalAdmin);}
   return list;
 }
-function saveProfilesForBureau(list){
+function saveProfilesForBureau(list,removed){
   _allBureauProfiles[currentBureau]=list;
   if(db){
-    var payload={};
-    payload[currentBureau]=list;
-    db.collection('app_data').doc('profiles').set(payload,{merge:true}).catch(function(){});
+    /* Fusion transactionnelle : on ne perd pas les profils créés en même temps par quelqu'un d'autre. */
+    var bur=currentBureau,rm={};(removed||[]).forEach(function(n){rm[n]=1;});
+    var ref=db.collection('app_data').doc('profiles');
+    var nm=function(p){return typeof p==='string'?p:(p&&p.name);};
+    var merge=function(remote){
+      var mine={};list.forEach(function(p){mine[nm(p)]=1;});
+      var out=list.slice();
+      (remote||[]).forEach(function(p){var n=nm(p);if(n&&!mine[n]&&!rm[n])out.push(p);});
+      return out;
+    };
+    var done=function(out){if(out.length!==list.length&&currentBureau===bur){_allBureauProfiles[bur]=out;try{renderExistingProfilesList();renderProfileManageList();}catch(e){}}};
+    if(db.runTransaction){
+      db.runTransaction(function(tx){return tx.get(ref).then(function(d){var r=d.exists?(d.data()[bur]):[];var out=merge(r);var pl={};pl[bur]=out;tx.set(ref,pl,{merge:true});return out;});}).then(done).catch(function(){});
+    }else{var payload={};payload[bur]=list;ref.set(payload,{merge:true}).catch(function(){});}
   }
   var adminEntry=list.find(function(p){return isAdminName(p.name);});
   if(adminEntry){
@@ -4725,7 +4825,7 @@ function renameProfileTo(oldName,newName){
     showToast('Réservé à l\'administrateur');renderProfileManageList();return;
   }
   entry.name=newName;
-  saveProfilesForBureau(list);
+  saveProfilesForBureau(list,[oldName]);
   /* Si c'est le profil actif, mettre a jour aussi la reference locale */
   if(currentProfile&&currentProfile.name===oldName){
     try{stashDoneForProfile();var ok_=doneProfKey(oldName),nk_=doneProfKey(newName);Object.keys(TOURNEES_DATA).forEach(function(c){var t=TOURNEES_DATA[c];if(t&&t._doneBy&&t._doneBy[ok_]){t._doneBy[nk_]=t._doneBy[ok_];delete t._doneBy[ok_];}});}catch(e){}
@@ -4788,7 +4888,7 @@ function deleteProfileFromList(name){
   }
   if(!confirm('Supprimer le profil "'+name+'" ?'))return;
   var list=getProfilesForBureau().filter(function(p){return p.name!==name;});
-  saveProfilesForBureau(list);
+  saveProfilesForBureau(list,[name]);
   renderProfileManageList();
   showToast('Profil supprimé');
 }
@@ -5951,7 +6051,7 @@ var nbalEl=document.getElementById('na-nbal');
   var nbal=nbalEl?Math.max(1,parseInt(nbalEl.value)||1):1;
   var boites=[];
   for(var bi=1;bi<nbal;bi++) boites.push({nom:'',complement:'',lieu_dit:'',entreprise:'',tel:'',nom_entreprise:''});
-  var _newAddrObj={ordre:0,num:num,rue:rue.toUpperCase(),nom:nom,complement:'',lieu_dit:lieuditNew,entreprise:entr,cp_ville:cpville,adresse:(num?num+' ':'')+rue.toUpperCase()+', '+cpville,nbBal:nbal,boites:boites,tel:tel,note:'',lat:null,lng:null};t.adresses.splice(insertIdx,0,_newAddrObj);try{setLastCreatedAddr(editScreenCode,_newAddrObj);}catch(e){}var oldOrdreMap4={};t.adresses.forEach(function(a,i){if(a.ordre>0)oldOrdreMap4[a.ordre]=i+1;});t.adresses.forEach(function(a,i){a.ordre=i+1;});remapOrdreKeyedState(t,oldOrdreMap4);t._restructured=true;if(editScreenCode!=='RENFORT'){if(addToRenfortIfNew(_newAddrObj))sortRenfortAddresses();}else{sortRenfortAddresses();}saveTourneeData();closeNewAddrPanel();renderEditList();showToast('Arrêt ajouté ✓');}
+  var _newAddrObj={id:newAddrId(),ordre:0,num:num,rue:rue.toUpperCase(),nom:nom,complement:'',lieu_dit:lieuditNew,entreprise:entr,cp_ville:cpville,adresse:(num?num+' ':'')+rue.toUpperCase()+', '+cpville,nbBal:nbal,boites:boites,tel:tel,note:'',lat:null,lng:null};t.adresses.splice(insertIdx,0,_newAddrObj);try{setLastCreatedAddr(editScreenCode,_newAddrObj);}catch(e){}var oldOrdreMap4={};t.adresses.forEach(function(a,i){if(a.ordre>0)oldOrdreMap4[a.ordre]=i+1;});t.adresses.forEach(function(a,i){a.ordre=i+1;});remapOrdreKeyedState(t,oldOrdreMap4);t._restructured=true;if(editScreenCode!=='RENFORT'){if(addToRenfortIfNew(_newAddrObj))sortRenfortAddresses();}else{sortRenfortAddresses();}saveTourneeData();closeNewAddrPanel();renderEditList();showToast('Arrêt ajouté ✓');}
 window.addEventListener('load',function(){
   var dr=document.getElementById('home-drawer-overlay');
   if(dr&&dr.parentElement!==document.body)document.body.appendChild(dr);
@@ -7256,6 +7356,11 @@ function remapOrdreKeyedState(t,oldOrdreMap){
     }
   });
   t.done=newDone;
+  /* les ✓ des autres profils (gardés en mémoire) suivent aussi le déplacement */
+  if(t._doneBy){var _mk=myDoneKey();Object.keys(t._doneBy).forEach(function(p){
+    if(p===_mk){t._doneBy[p]=newDone;return;}
+    var nd={};Object.keys(t._doneBy[p]||{}).forEach(function(key){var di=key.indexOf('-'),o=oldOrdreMap[parseInt(key.substring(0,di),10)];if(o!==undefined)nd[o+key.substring(di)]=t._doneBy[p][key];});
+    t._doneBy[p]=nd;});}
   /* Remapper aussi le point de séparation Partie A / Partie B s'il existe */
   if(t.splitOrdre){
     if(oldOrdreMap[t.splitOrdre]!==undefined){
@@ -7395,9 +7500,46 @@ function updateUndoButton(){
    donc un ✓ retiré est bien effacé, et deux personnes n'écrasent jamais l'avancement de l'autre). */
 function doneProfKey(name){return String(name||'_anon').replace(/[^A-Za-z0-9_-]/g,function(c){return '~'+c.charCodeAt(0).toString(16);});}
 function myDoneKey(){return doneProfKey(currentProfile?currentProfile.name:'');}
+/* ===== Identifiants stables des adresses =====
+   Chaque adresse porte un id qui ne change jamais (contrairement à 'ordre', renuméroté à chaque déplacement).
+   Les ✓ sont enregistrés en ligne sous « id-boîte » : un déplacement fait par quelqu'un d'autre ne décale plus les ✓.
+   Localement, t.done reste au format « ordre-boîte ». */
+function newAddrId(){return 'ar'+Math.random().toString(36).slice(2,10);}
+function ensureAddrIds(t){
+  if(!t||!t.adresses)return;var seen={};
+  t.adresses.forEach(function(a){
+    if(a.id&&!seen[a.id]){seen[a.id]=1;return;}
+    var c=(!a.id&&a.ordre>0)?('a0'+a.ordre):null;
+    if(!c||seen[c])c=newAddrId();
+    a.id=c;seen[c]=1;
+  });
+}
+function _idToOrdre(t){var m={};((t&&t.adresses)||[]).forEach(function(a){if(a.id)m[a.id]=a.ordre;});return m;}
+function doneFromIds(t,d){
+  var m=_idToOrdre(t),out={};
+  Object.keys(d||{}).forEach(function(k){
+    var i=k.lastIndexOf('-'),p=i<0?k:k.substring(0,i),b=i<0?'':k.substring(i);
+    if(/^\d+$/.test(p)){out[k]=d[k];return;}
+    var o=m[p];if(o===undefined){var g=/^a0(\d+)$/.exec(p);if(g)o=parseInt(g[1],10);}
+    if(o!==undefined)out[o+b]=d[k];
+  });
+  return out;
+}
+function doneToIds(t,d){
+  var m={};((t&&t.adresses)||[]).forEach(function(a){m[a.ordre]=a.id||('a0'+a.ordre);});
+  var out={};
+  Object.keys(d||{}).forEach(function(k){
+    var i=k.indexOf('-'),p=i<0?k:k.substring(0,i),b=i<0?'':k.substring(i);
+    if(!/^\d+$/.test(p)){out[k]=d[k];return;}
+    var id=m[parseInt(p,10)];if(id===undefined)id='a0'+p;
+    out[id+b]=d[k];
+  });
+  return out;
+}
 function applySavedDone(t,s){
   if(!t||!s)return;
-  if(s.doneBy&&typeof s.doneBy==='object'){t._doneBy=s.doneBy;t.done=s.doneBy[myDoneKey()]||{};}
+  ensureAddrIds(t);
+  if(s.doneBy&&typeof s.doneBy==='object'){var by={};Object.keys(s.doneBy).forEach(function(p){by[p]=doneFromIds(t,s.doneBy[p]);});t._doneBy=by;t.done=by[myDoneKey()]||{};}
   else{t._doneBy=null;t.done=s.done||{};}
 }
 function doneByForSave(t){var by=Object.assign({},t._doneBy||{});by[myDoneKey()]=t.done||{};return by;}
