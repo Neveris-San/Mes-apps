@@ -3349,6 +3349,13 @@ function showFirebaseBlockedWarning(){
   document.body.appendChild(banner);
 }
 function fbSaveDebounced(){if(fbSyncTimeout)clearTimeout(fbSyncTimeout);fbSyncTimeout=setTimeout(fbSaveAll,1500);showSyncStatus('saving');}
+/* Enregistrement immédiat quand l'appli passe en arrière-plan / se ferme (sinon un ✓ validé dans la dernière seconde et demie pouvait être perdu) */
+/* Nouvel essai automatique après un échec d'enregistrement (coupure réseau…) : 3 s, 6 s, 12 s… jusqu'à 48 s */
+var _fbRetryN=0,_fbRetryT=null;
+function fbRetrySchedule(){if(_fbRetryT)return;_fbRetryN++;var d=Math.min(48000,1500*Math.pow(2,Math.min(_fbRetryN,5)));_fbRetryT=setTimeout(function(){_fbRetryT=null;try{fbSaveAll();}catch(e){}},d);}
+function fbFlushNow(){if(fbSyncTimeout){clearTimeout(fbSyncTimeout);fbSyncTimeout=null;try{fbSaveAll();}catch(e){}}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')fbFlushNow();});
+window.addEventListener('pagehide',fbFlushNow);
 /* Construit l'entrée Firestore d'une tournée (hors avancement « done », stocké par personne) */
 function fbBuildEntry(code){
   var t=TOURNEES_DATA[code];var STATIC_FB=['TM06','FERRAGES','TL02'];
@@ -3545,7 +3552,7 @@ var hasMain=Object.keys(toSave).length>0||Object.keys(updD).length>0;
 if(hasMain){var _grp={},_rvChanged={};function _G(c){var id='tour_'+c;return _grp[id]||(_grp[id]={set:{},upd:{}});}
 Object.keys(toSave).forEach(function(k){_G(k).set[k]=toSave[k];var e=toSave[k];if(e&&e.coords)_G(k).upd[k+'.coords']=e.coords;});
 Object.keys(updD).forEach(function(k0){_G(k0.split('.')[0]).upd[k0]=updD[k0];});
-Promise.all(Object.keys(_grp).map(function(id){var g=_grp[id],ref=db.collection('app_data').doc(id),code=id.replace(/^tour_/,''),en=g.set[code];if(en&&en.adresses&&_fbBase[code]&&db.runTransaction){return fbTxSave(code,en,_fbBase[code]).then(function(r){if(r.written)_rvChanged[code]=1;var u={};Object.keys(g.upd).forEach(function(k){if(k.indexOf('.coords')<0)u[k]=g.upd[k];});if(Object.keys(u).length){_rvChanged[code]=1;return fbUpd(ref,u);}});}return ref.set(g.set,{merge:true}).then(function(){_rvChanged[code]=1;if(en&&en.adresses)_fbBase[code]=JSON.parse(JSON.stringify(en.adresses));if(Object.keys(g.upd).length)return fbUpd(ref,g.upd);});})).then(function(){var _rv={};Object.keys(_rvChanged).forEach(function(c){_rv[c]=Date.now();});if(!Object.keys(_rv).length)return;return db.collection('app_data').doc('tour_meta').set({revs:_rv},{merge:true});}).then(function(){Object.keys(__pend).forEach(function(c){_fbSig[c]=__pend[c];});Object.keys(pendDone).forEach(function(c){_fbDoneSig[c]=pendDone[c];});showSyncStatus('saved');}).catch(function(e){showSyncStatus('error');});}
+Promise.all(Object.keys(_grp).map(function(id){var g=_grp[id],ref=db.collection('app_data').doc(id),code=id.replace(/^tour_/,''),en=g.set[code];if(en&&en.adresses&&_fbBase[code]&&db.runTransaction){return fbTxSave(code,en,_fbBase[code]).then(function(r){if(r.written)_rvChanged[code]=1;var u={};Object.keys(g.upd).forEach(function(k){if(k.indexOf('.coords')<0)u[k]=g.upd[k];});if(Object.keys(u).length){_rvChanged[code]=1;return fbUpd(ref,u);}});}return ref.set(g.set,{merge:true}).then(function(){_rvChanged[code]=1;if(en&&en.adresses)_fbBase[code]=JSON.parse(JSON.stringify(en.adresses));if(Object.keys(g.upd).length)return fbUpd(ref,g.upd);});})).then(function(){var _rv={};Object.keys(_rvChanged).forEach(function(c){_rv[c]=(firebase.firestore.FieldValue&&firebase.firestore.FieldValue.increment)?firebase.firestore.FieldValue.increment(1):Date.now();});if(!Object.keys(_rv).length)return;var _mr=function(){return db.collection('app_data').doc('tour_meta').set({revs:_rv},{merge:true});};return _mr().catch(function(){return _mr();});}).then(function(){Object.keys(__pend).forEach(function(c){_fbSig[c]=__pend[c];});Object.keys(pendDone).forEach(function(c){_fbDoneSig[c]=pendDone[c];});_fbRetryN=0;showSyncStatus('saved');}).catch(function(e){try{console.warn('[sync]',e&&e.message);}catch(_){}showSyncStatus('error');fbRetrySchedule();});}
 if(Object.keys(updR).length){db.collection('app_data').fbUpd(db.collection('app_data').doc('tournee_renfort_meta'),updR).then(function(){if(pendDone['RENFORT']!==undefined)_fbDoneSig['RENFORT']=pendDone['RENFORT'];}).catch(function(){});}
 if(renfortEntry){var renfortAddrs=renfortEntry.adresses||[];delete renfortEntry.adresses;var RENFORT_CHUNK_SIZE=800;var chunkCount=Math.max(1,Math.ceil(renfortAddrs.length/RENFORT_CHUNK_SIZE));renfortEntry.chunkCount=chunkCount;db.collection('app_data').doc('tournee_renfort_meta').set({RENFORT:renfortEntry},{merge:true}).then(function(){if(__renSig!==undefined)_fbSig['RENFORT']=__renSig;}).catch(function(e){showSyncStatus('error');});for(var rci=0;rci<chunkCount;rci++){var rslice=renfortAddrs.slice(rci*RENFORT_CHUNK_SIZE,(rci+1)*RENFORT_CHUNK_SIZE);db.collection('app_data').doc('tournee_renfort_chunk_'+rci).set({adresses:rslice}).catch(function(e){showSyncStatus('error');});}for(var rcx=chunkCount;rcx<chunkCount+3;rcx++){db.collection('app_data').doc('tournee_renfort_chunk_'+rcx).set({adresses:[]}).catch(function(){});}}
 var __bSig=JSON.stringify(bureauData);if(__bSig!==_fbBureauSig){_fbBureauSig=__bSig;db.collection('app_data').doc('bureaux').set(bureauData);}
@@ -3982,6 +3989,7 @@ function confirmMoveToTournee(targetCode){
     a.ordre=startOrdre+i;
     /* Reset pinning — les coords GPS ne sont plus valides pour la nouvelle tournée */
     delete a._edited;
+    a.id=newAddrId(); /* nouvel identifiant : les ids ne sont uniques que dans une tournée */
     dst.adresses.push(a);
   });
   dst._restructured=true;
@@ -4651,7 +4659,7 @@ function saveProfilesForBureau(list,removed){
     };
     var done=function(out){if(out.length!==list.length&&currentBureau===bur){_allBureauProfiles[bur]=out;try{renderExistingProfilesList();renderProfileManageList();}catch(e){}}};
     if(db.runTransaction){
-      db.runTransaction(function(tx){return tx.get(ref).then(function(d){var r=d.exists?(d.data()[bur]):[];var out=merge(r);var pl={};pl[bur]=out;tx.set(ref,pl,{merge:true});return out;});}).then(done).catch(function(){});
+      var _try=function(n){db.runTransaction(function(tx){return tx.get(ref).then(function(d){var r=d.exists?(d.data()[bur]):[];var out=merge(r);var pl={};pl[bur]=out;tx.set(ref,pl,{merge:true});return out;});}).then(done).catch(function(){if(n<4)setTimeout(function(){_try(n+1);},3000*(n+1));});};_try(0);
     }else{var payload={};payload[bur]=list;ref.set(payload,{merge:true}).catch(function(){});}
   }
   var adminEntry=list.find(function(p){return isAdminName(p.name);});
@@ -7564,7 +7572,7 @@ function saveTourneeData(){try{addrDbSyncModified();}catch(e){}try{var toSave={}
     var entry={done:t.done||{},doneBy:doneByForSave(t),courrierState:t.courrierState||{},notes:t.notes||{},coords:coords,edits:edits2,infos:t.infos||{vehicle:'',services:'',notes:''}};if(t.splitOrdre)entry.splitOrdre=t.splitOrdre;if(t.routeWaypoints&&t.routeWaypoints.length)entry.routeWaypoints=t.routeWaypoints;
     /* Sauvegarder les adresses complètes si : pas de données statiques OU structure modifiée (merge/delete/reorder) */
     if((STATIC_ADDR_CODES.indexOf(code)<0||t._restructured)&&t.adresses&&t.adresses.length>0){
-      entry.adresses=t.adresses.map(function(a){return{ordre:a.ordre,num:a.num||'',rue:a.rue||'',nom:a.nom||'',complement:a.complement||'',lieu_dit:a.lieu_dit||'',entreprise:a.entreprise||'',cp_ville:a.cp_ville||'',nbBal:a.nbBal||1,boites:(a.boites||[]).map(function(b){return Object.assign({},b,{hasPresse:!!b.hasPresse,presseNom:b.presseNom||''});}),tel:a.tel||'',lat:a.lat||null,lng:a.lng||null,note:a.note||'',noteHistory:a.noteHistory||[],photos:a.photos||[],groupLieuDit:a.groupLieuDit||'',hasPresse:!!a.hasPresse,presseNom:a.presseNom||'',ip:!!a.ip,clients:a.clients||[]};});
+      entry.adresses=t.adresses.map(function(a){return{id:a.id,ordre:a.ordre,num:a.num||'',rue:a.rue||'',nom:a.nom||'',complement:a.complement||'',lieu_dit:a.lieu_dit||'',entreprise:a.entreprise||'',cp_ville:a.cp_ville||'',nbBal:a.nbBal||1,boites:(a.boites||[]).map(function(b){return Object.assign({},b,{hasPresse:!!b.hasPresse,presseNom:b.presseNom||''});}),tel:a.tel||'',lat:a.lat||null,lng:a.lng||null,note:a.note||'',noteHistory:a.noteHistory||[],photos:a.photos||[],groupLieuDit:a.groupLieuDit||'',hasPresse:!!a.hasPresse,presseNom:a.presseNom||'',ip:!!a.ip,clients:a.clients||[]};});
       if(t._restructured)entry._restructured=true;
     }
     toSave[code]=entry;});toSave._version=TOURNEES_DATA_VERSION;localStorage.setItem('tournee_done_v1',JSON.stringify(toSave));}catch(e){}
