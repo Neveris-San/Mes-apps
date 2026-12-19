@@ -3443,6 +3443,14 @@ function fbAdoptMerged(code,sent,merged){
   return changed||reord;
 }
 
+/* update() avec des chemins « a.b.c » : Firestore refuse les caractères ~ * / [ ] dans ces chaînes (profils avec accents → « Hors ligne »).
+   On passe donc par des FieldPath, qui acceptent n'importe quel nom de champ. */
+function fbUpd(ref,u){
+  var FP=window.firebase&&firebase.firestore&&firebase.firestore.FieldPath;
+  if(!FP)return ref.update(u);
+  var args=[];Object.keys(u).forEach(function(k){args.push(new FP(...k.split('.')));args.push(u[k]);});
+  return ref.update.apply(ref,args);
+}
 function fbTxSave(code,entry,base){
   var ref=db.collection('app_data').doc('tour_'+code);
   return db.runTransaction(function(tx){return tx.get(ref).then(function(d){
@@ -3537,8 +3545,8 @@ var hasMain=Object.keys(toSave).length>0||Object.keys(updD).length>0;
 if(hasMain){var _grp={},_rvChanged={};function _G(c){var id='tour_'+c;return _grp[id]||(_grp[id]={set:{},upd:{}});}
 Object.keys(toSave).forEach(function(k){_G(k).set[k]=toSave[k];var e=toSave[k];if(e&&e.coords)_G(k).upd[k+'.coords']=e.coords;});
 Object.keys(updD).forEach(function(k0){_G(k0.split('.')[0]).upd[k0]=updD[k0];});
-Promise.all(Object.keys(_grp).map(function(id){var g=_grp[id],ref=db.collection('app_data').doc(id),code=id.replace(/^tour_/,''),en=g.set[code];if(en&&en.adresses&&_fbBase[code]&&db.runTransaction){return fbTxSave(code,en,_fbBase[code]).then(function(r){if(r.written)_rvChanged[code]=1;var u={};Object.keys(g.upd).forEach(function(k){if(k.indexOf('.coords')<0)u[k]=g.upd[k];});if(Object.keys(u).length){_rvChanged[code]=1;return ref.update(u);}});}return ref.set(g.set,{merge:true}).then(function(){_rvChanged[code]=1;if(en&&en.adresses)_fbBase[code]=JSON.parse(JSON.stringify(en.adresses));if(Object.keys(g.upd).length)return ref.update(g.upd);});})).then(function(){var _rv={};Object.keys(_rvChanged).forEach(function(c){_rv[c]=Date.now();});if(!Object.keys(_rv).length)return;return db.collection('app_data').doc('tour_meta').set({revs:_rv},{merge:true});}).then(function(){Object.keys(__pend).forEach(function(c){_fbSig[c]=__pend[c];});Object.keys(pendDone).forEach(function(c){_fbDoneSig[c]=pendDone[c];});showSyncStatus('saved');}).catch(function(e){showSyncStatus('error');});}
-if(Object.keys(updR).length){db.collection('app_data').doc('tournee_renfort_meta').update(updR).then(function(){if(pendDone['RENFORT']!==undefined)_fbDoneSig['RENFORT']=pendDone['RENFORT'];}).catch(function(){});}
+Promise.all(Object.keys(_grp).map(function(id){var g=_grp[id],ref=db.collection('app_data').doc(id),code=id.replace(/^tour_/,''),en=g.set[code];if(en&&en.adresses&&_fbBase[code]&&db.runTransaction){return fbTxSave(code,en,_fbBase[code]).then(function(r){if(r.written)_rvChanged[code]=1;var u={};Object.keys(g.upd).forEach(function(k){if(k.indexOf('.coords')<0)u[k]=g.upd[k];});if(Object.keys(u).length){_rvChanged[code]=1;return fbUpd(ref,u);}});}return ref.set(g.set,{merge:true}).then(function(){_rvChanged[code]=1;if(en&&en.adresses)_fbBase[code]=JSON.parse(JSON.stringify(en.adresses));if(Object.keys(g.upd).length)return fbUpd(ref,g.upd);});})).then(function(){var _rv={};Object.keys(_rvChanged).forEach(function(c){_rv[c]=Date.now();});if(!Object.keys(_rv).length)return;return db.collection('app_data').doc('tour_meta').set({revs:_rv},{merge:true});}).then(function(){Object.keys(__pend).forEach(function(c){_fbSig[c]=__pend[c];});Object.keys(pendDone).forEach(function(c){_fbDoneSig[c]=pendDone[c];});showSyncStatus('saved');}).catch(function(e){showSyncStatus('error');});}
+if(Object.keys(updR).length){db.collection('app_data').fbUpd(db.collection('app_data').doc('tournee_renfort_meta'),updR).then(function(){if(pendDone['RENFORT']!==undefined)_fbDoneSig['RENFORT']=pendDone['RENFORT'];}).catch(function(){});}
 if(renfortEntry){var renfortAddrs=renfortEntry.adresses||[];delete renfortEntry.adresses;var RENFORT_CHUNK_SIZE=800;var chunkCount=Math.max(1,Math.ceil(renfortAddrs.length/RENFORT_CHUNK_SIZE));renfortEntry.chunkCount=chunkCount;db.collection('app_data').doc('tournee_renfort_meta').set({RENFORT:renfortEntry},{merge:true}).then(function(){if(__renSig!==undefined)_fbSig['RENFORT']=__renSig;}).catch(function(e){showSyncStatus('error');});for(var rci=0;rci<chunkCount;rci++){var rslice=renfortAddrs.slice(rci*RENFORT_CHUNK_SIZE,(rci+1)*RENFORT_CHUNK_SIZE);db.collection('app_data').doc('tournee_renfort_chunk_'+rci).set({adresses:rslice}).catch(function(e){showSyncStatus('error');});}for(var rcx=chunkCount;rcx<chunkCount+3;rcx++){db.collection('app_data').doc('tournee_renfort_chunk_'+rcx).set({adresses:[]}).catch(function(){});}}
 var __bSig=JSON.stringify(bureauData);if(__bSig!==_fbBureauSig){_fbBureauSig=__bSig;db.collection('app_data').doc('bureaux').set(bureauData);}
 var __iRaw='';try{__iRaw=localStorage.getItem('infos_utiles_v1')||'';}catch(e){}
