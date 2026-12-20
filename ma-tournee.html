@@ -8474,5 +8474,48 @@ function _smatch(hay,q){var h=_sn(hay),t=_sn(q).split(/\s+/).filter(Boolean);for
   if(window.visualViewport)visualViewport.addEventListener('resize',function(){var a=document.activeElement;if(a&&ids.indexOf(a.id)>=0)top();});
 })();
 </script>
+<script>
+/* ===== Reprise de la tournée en cours =====
+   La sélection de points (et la tournée démarrée) survit à la fermeture de l'appli : elle est mémorisée sur le téléphone
+   et restaurée à la réouverture (tournée remise « en pause », bouton Reprendre). Effacée quand la sélection est vidée ou après 20 h. */
+(function(){
+  var KEY='matournee_session_v1',last=null,ready=false;
+  function snap(){
+    try{
+      if(!currentTourneeCode||typeof selectedStops==='undefined')return null;
+      var n=Object.keys(selectedStops).length;
+      var started=!!(navStops&&navStops.length&&(navPaused||navStartTime));
+      if(!n&&!started)return null;
+      return{b:currentBureau,c:started&&navPaused?navPausedTourneeCode||currentTourneeCode:currentTourneeCode,sel:selectedStops,ty:stopTypes,ts:Date.now(),nav:started?{el:(navElapsedMs||0)+(navStartTime?Date.now()-navStartTime:0)}:null};
+    }catch(e){return null;}
+  }
+  function save(){
+    if(!ready)return;
+    var s=snap(),str=s?JSON.stringify(Object.assign({},s,{ts:0})):'';
+    if(str===last)return;last=str;
+    try{if(s)localStorage.setItem(KEY,JSON.stringify(s));else localStorage.removeItem(KEY);}catch(e){}
+  }
+  function restore(s){
+    try{
+      currentTourneeCode=s.c;openTournee(s.c);
+      selectedStops=s.sel||{};stopTypes=s.ty||{};
+      try{renderTList();}catch(e){}
+      if(s.nav){openNavScreen();navElapsedMs=s.nav.el||0;startNavFromOverview();closeNavScreen();}
+      showToast('Tournée en cours restaurée');
+    }catch(e){}
+  }
+  var tries=0,iv=setInterval(function(){
+    tries++;var raw=null,s=null;
+    try{raw=localStorage.getItem(KEY);s=raw?JSON.parse(raw):null;}catch(e){}
+    if(!s||Date.now()-s.ts>20*3600*1000){clearInterval(iv);try{localStorage.removeItem(KEY);}catch(e){}ready=true;return;}
+    if(typeof currentBureau!=='undefined'&&currentBureau===s.b&&_fbLoaded&&currentProfile&&getTourneeData(s.c)&&getTourneeData(s.c).adresses&&getTourneeData(s.c).adresses.length){
+      clearInterval(iv);restore(s);ready=true;return;}
+    if(tries>60){clearInterval(iv);}   /* ~30 s : on abandonne sans effacer ni écraser */
+  },500);
+  setInterval(save,2000);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')save();});
+  window.addEventListener('pagehide',save);
+})();
+</script>
 </body>
 </html>
