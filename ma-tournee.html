@@ -752,13 +752,16 @@ button,a,.tlist-item{touch-action:manipulation;-webkit-tap-highlight-color:trans
     <button onclick="closeNavScreen()" style="pointer-events:auto;background:rgba(255,255,255,0.95);border:1px solid var(--border);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.2)">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
     </button>
-    <div style="pointer-events:auto;display:flex;gap:6px">
-      <button onclick="toggleHomeDrawer()" style="background:rgba(255,255,255,0.95);border:1px solid var(--border);border-radius:50%;width:46px;height:46px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.2)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
-      <button onclick="navCenterOnMe()" style="background:rgba(255,255,255,0.95);border:1px solid var(--border);border-radius:50%;width:46px;height:46px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.2);font-size:18px">📍</button>
-      <button onclick="toggleNavFollow()" id="nav-lock-btn" style="background:rgba(255,255,255,0.95);border:1px solid var(--border);border-radius:50%;width:46px;height:46px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.2);font-size:18px">🔒</button>
-      <button onclick="toggleMapLayer('nav')" id="nav-layer-btn" style="background:rgba(255,255,255,0.95);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.2)">🛰</button>
-      <button onclick="toggleNavStopsList()" id="nav-list-btn" title="Liste des arrêts" style="background:rgba(255,255,255,0.95);border:1px solid var(--border);border-radius:50%;width:42px;height:46px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.2);font-size:18px">📋</button>
-      <button onclick="confirmEndTourneeEarly()" style="background:#fdecea;border:1px solid #d43030;border-radius:50%;width:46px;height:46px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.2);font-size:18px;color:#d43030">🏁</button>
+    <div style="pointer-events:auto;position:relative">
+      <button onclick="toggleNavMenu(event)" id="nav-menu-btn" title="Options de la carte" style="background:rgba(255,255,255,0.95);border:1px solid var(--border);border-radius:50%;width:46px;height:46px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.2);font-size:22px;font-weight:700;line-height:1;color:#1c1c1c">⋮</button>
+      <div id="nav-menu-panel" style="display:none;position:absolute;top:52px;right:0;background:rgba(255,255,255,0.98);border:1px solid var(--border);border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,0.28);padding:6px 0;min-width:210px">
+        <div class="navm-row" style="display:flex;align-items:center;gap:10px;padding:5px 12px;cursor:pointer" onclick="navMenuRow(this,event)"><button onclick="toggleHomeDrawer()" style="background:rgba(255,255,255,0.97);border:1px solid var(--border);border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;flex-shrink:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button><span style="font-size:14px;font-weight:600;color:#1c1c1c;flex:1;white-space:nowrap">Menu</span></div>
+        <div class="navm-row" style="display:flex;align-items:center;gap:10px;padding:5px 12px;cursor:pointer" onclick="navMenuRow(this,event)"><button onclick="navCenterOnMe()" style="background:rgba(255,255,255,0.97);border:1px solid var(--border);border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;flex-shrink:0;">📍</button><span style="font-size:14px;font-weight:600;color:#1c1c1c;flex:1;white-space:nowrap">Me centrer</span></div>
+        <div class="navm-row" style="display:flex;align-items:center;gap:10px;padding:5px 12px;cursor:pointer" onclick="navMenuRow(this,event)"><button onclick="toggleNavFollow()" id="nav-lock-btn" style="background:rgba(255,255,255,0.97);border:1px solid var(--border);border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;flex-shrink:0;">🔒</button><span style="font-size:14px;font-weight:600;color:#1c1c1c;flex:1;white-space:nowrap">Suivi GPS</span></div>
+        <div class="navm-row" style="display:flex;align-items:center;gap:10px;padding:5px 12px;cursor:pointer" onclick="navMenuRow(this,event)"><button onclick="toggleMapLayer('nav')" id="nav-layer-btn" style="background:rgba(255,255,255,0.97);border:1px solid var(--border);border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;flex-shrink:0;font-size:16px">🛰</button><span style="font-size:14px;font-weight:600;color:#1c1c1c;flex:1;white-space:nowrap">Satellite / plan</span></div>
+        <div class="navm-row" style="display:flex;align-items:center;gap:10px;padding:5px 12px;cursor:pointer" onclick="navMenuRow(this,event)"><button onclick="toggleNavStopsList()" id="nav-list-btn" title="Liste des arrêts" style="background:rgba(255,255,255,0.97);border:1px solid var(--border);border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;flex-shrink:0;">📋</button><span style="font-size:14px;font-weight:600;color:#1c1c1c;flex:1;white-space:nowrap">Liste des arrêts</span></div>
+        <div class="navm-row" style="display:flex;align-items:center;gap:10px;padding:5px 12px;cursor:pointer" onclick="navMenuRow(this,event)"><button onclick="confirmEndTourneeEarly()" style="background:#fdecea;border:1px solid var(--border);border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;flex-shrink:0;border-color:#d43030;color:#d43030">🏁</button><span style="font-size:14px;font-weight:600;color:#1c1c1c;flex:1;white-space:nowrap"><span style="color:#d43030">Terminer la tournée</span></span></div>
+      </div>
     </div>
   </div>
 
@@ -766,8 +769,9 @@ button,a,.tlist-item{touch-action:manipulation;-webkit-tap-highlight-color:trans
   <div id="nav-map" style="flex:1;min-height:0"></div>
 
   <!-- ── ÉCRAN PRÉ-DÉPART (nav-overview) ── -->
-  <div id="nav-overview" style="position:absolute;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;pointer-events:all">
+  <div id="nav-overview" style="position:absolute;inset:0;z-index:700;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;pointer-events:all">
     <div style="background:var(--surface);border-bottom:1px solid var(--border);padding:16px 14px;padding-top:max(16px,env(safe-area-inset-top));flex-shrink:0">
+      <button onclick="closeNavScreen()" style="float:right;background:var(--bg);border:1px solid var(--border);border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer;color:var(--text)" title="Retour">✕</button>
       <div style="color:var(--text);font-size:18px;font-weight:700;margin-bottom:2px">🚀 Prêt à partir ?</div>
       <div id="nav-overview-sub" style="color:var(--muted);font-size:13px">0 arrêt sélectionné</div>
     </div>
@@ -8516,6 +8520,13 @@ function _smatch(hay,q){var h=_sn(hay),t=_sn(q).split(/\s+/).filter(Boolean);for
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')save();});
   window.addEventListener('pagehide',save);
 })();
+</script>
+<script>
+function toggleNavMenu(e){if(e)e.stopPropagation();var p=document.getElementById('nav-menu-panel');if(p)p.style.display=p.style.display==='block'?'none':'block';}
+function closeNavMenu(){var p=document.getElementById('nav-menu-panel');if(p)p.style.display='none';}
+/* clic sur la ligne (libellé) = clic sur son bouton ; le menu se referme après chaque choix */
+function navMenuRow(row,e){var b=row.querySelector('button');if(e.target===b||b.contains(e.target)){setTimeout(closeNavMenu,0);return;}b.click();}
+document.addEventListener('click',function(e){var p=document.getElementById('nav-menu-panel');if(p&&p.style.display==='block'&&!p.contains(e.target))closeNavMenu();});
 </script>
 </body>
 </html>
